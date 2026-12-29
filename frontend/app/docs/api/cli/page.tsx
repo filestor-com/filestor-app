@@ -145,8 +145,8 @@ export default function CliGuide() {
 
       <H2 id="install">Install</H2>
       <P>
-        The package isn&apos;t published to npm yet. Until it is, build it from the <Code>filestor-sdk</Code> source repository, if
-        Filestor has given you access, and install the packed file. It needs Node.js 22 or later.
+        The package isn&apos;t published to npm yet. Build the CLI from the public <Code>filestor-sdk</Code> repository
+        and install the packed file. You need Node.js 22 or later.
       </P>
       <Pre>{`git clone https://github.com/filestor-com/filestor-sdk.git
 cd filestor-sdk

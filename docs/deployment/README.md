@@ -1,5 +1,10 @@
 # Filestor Deployment Guide
 
+For a first installation on your computer, use the
+[local Compose quick start](../../README.md#self-hosting-quick-start).
+The local stack uses HTTP, development settings and separate volumes. This
+guide covers a production deployment with HTTPS and its own configuration.
+
 ## Overview
 
 Filestor runs as two separate services:

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { AppWindow, ArrowUpRight, ChevronDown, CodeXml } from "lucide-react";
-import { marketingRepositories } from "@/lib/marketing-repositories";
+import { filestorAppUrl, marketingRepositories } from "@/lib/marketing-repositories";
 
 export function MarketingRepositories() {
   const [open, setOpen] = useState(false);
@@ -70,7 +70,7 @@ export function MarketingRepositories() {
       >
         <p className="px-3 py-2 text-xs font-medium text-text-muted">GitHub repositories</p>
         {marketingRepositories.map(({ label, href }, index) => {
-          const Icon = label === "Filestor Web" ? AppWindow : CodeXml;
+          const Icon = href === filestorAppUrl ? AppWindow : CodeXml;
           return (
             <a
               key={href}

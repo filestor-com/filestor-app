@@ -6,7 +6,7 @@ import { cookbook } from "@/app/docs/cookbook/_cookbook";
 export function docsNavigation(): DocsNavNode[] {
   const series = cookbook();
   return [
-    docsPage("/docs", "Filestor"),
+    docsPage("/docs", "Docs"),
     ...numbered([
       docsPage("/docs/getting-started", "Getting Started", "Create an account, sign in, accept invitations, and find the main app areas."),
       docsGroup("user-guide", "User Guide", [

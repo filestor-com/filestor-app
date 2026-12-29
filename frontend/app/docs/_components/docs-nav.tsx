@@ -73,9 +73,10 @@ function DocsNavItem({ node, depth, pathname, open, toggle }: {
   );
 }
 
-/** Filestor › 4. Cookbook › 4.2. API › 4.2.3. … ; a group leads to its first page. */
+/** On child pages the trail starts at Docs. Each group links to its first page. */
 export function DocsBreadcrumbs({ tree }: { tree: DocsNavNode[] }) {
   const pathname = usePathname() ?? "/docs";
+  if (pathname === tree[0].path) return null;
   const trail = docsBreadcrumbs(tree, pathname);
   return (
     <nav aria-label="Breadcrumb" className="mb-6 text-h2 leading-tight text-text-muted [overflow-wrap:anywhere]">

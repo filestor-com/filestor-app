@@ -22,6 +22,145 @@ when they join. Pending invitations are free.
 
 ## Self-hosting quick start
 
+Run Filestor on **your own computer** with Docker Compose. You’ll create a
+workspace and sign in at [localhost:30000](http://localhost:30000/login).
+You can explore the app before connecting storage. You don’t need a Filestor
+subscription, Stripe, an email provider, Bun or Node.js on your computer.
+
+This setup uses HTTP on your computer’s loopback interface. Keep it private.
+For a shared server with a domain and HTTPS, use the
+[production guide](docs/deployment/README.md). To run the apps outside Docker,
+use the [manual installation](#manual-installation) instead. Choose one path.
+
+### Step 1. Check your computer
+
+Use an x86-64 Linux computer or an Intel Mac. Open **Terminal** and run
+each command block in order. The first command should print `x86_64`.
+The database search extension requires AMD64. Native ARM builds, including
+Apple Silicon, are currently unsupported.
+
+```bash
+uname -m
+```
+
+- **Ubuntu** — Install [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/ubuntu/).
+  For Git and OpenSSL, run `sudo apt update` followed by
+  `sudo apt install git openssl`.
+- **Other Linux distributions** — Follow the [Docker Engine instructions for your distribution](https://docs.docker.com/engine/install/).
+  Install Git, Bash and OpenSSL with your package manager.
+- **Intel Mac** — Install [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/)
+  and open it. If Git is missing, run `xcode-select --install` and finish the installer.
+
+Check that the tools are ready. Run Docker as your usual user. You should
+see version numbers and a Docker server architecture of `x86_64` or `amd64`.
+
+```bash
+git --version
+bash --version
+openssl version
+docker compose version
+docker info --format '{{.Architecture}}'
+```
+
+If the last command fails, start Docker and check your Docker permissions
+before continuing. Use a current Compose plugin that supports
+[`up --wait`](https://docs.docker.com/reference/cli/docker/compose/up/).
+
+### Step 2. Download Filestor
+
+Run these commands once. They create a folder named `filestor-app` and open
+its `local` folder. Stay in that folder for the rest of the quick start.
+
+```bash
+git clone https://github.com/filestor-com/filestor-app.git
+cd filestor-app/local
+```
+
+### Step 3. Start Filestor and create your account
+
+```bash
+bash setup.sh
+```
+
+The [setup script](local/setup.sh) generates private credentials, builds
+the images and starts [three containers](local/compose.yaml) in order.
+The first build can take several minutes and needs an internet connection.
+Wait for the account prompts. The script handles the setup token for you.
+
+| Prompt | What to enter |
+| --- | --- |
+| Owner email | Your email address. Use it to sign in. |
+| Username | A short name such as `alex`. |
+| Workspace name | A name you’ll recognize, such as `My Projects`. |
+| Password | A unique password of 8 to 128 characters. Save it in a password manager. Nothing appears as you type. |
+| Confirm password | Type the same password again and press Enter. |
+
+When you see `Sign in at http://localhost:30000/login`, check the services.
+
+```bash
+docker compose ps
+```
+
+Look for `db`, `backend` and `frontend` with status `healthy`. The database
+stores accounts and workspace settings. The backend serves the API on port
+40000. The frontend serves the website on port 30000.
+
+### Step 4. Sign in and add storage
+
+1. Open [Log In](http://localhost:30000/login) on the same computer.
+2. Use your **email and password** from step 3. You should land on
+   [Home](http://localhost:30000/home). Your account already exists, so skip Sign Up.
+3. Open [Settings → Storage](http://localhost:30000/settings/storage). Under
+   **Add storage**, select a provider and follow the [storage guide](http://localhost:30000/docs/storage).
+   Choose Cloudflare R2 for boards and issue databases. For files you can
+   also use Amazon S3 or a [Local Drive Agent](docs/agents/linux.md).
+4. After connecting storage, open Files and upload a small file. Refresh
+   the page to check that it’s still there.
+
+### Stop, restart and back up
+
+Closing Terminal leaves Filestor running. In a new terminal, return to
+`filestor-app/local` before running any of these commands.
+
+| Task | Command |
+| --- | --- |
+| Stop Filestor and keep your data | `docker compose stop` |
+| Start it again | `docker compose up -d --wait` |
+| Check the services | `docker compose ps` |
+| Inspect recent logs locally | `docker compose logs --tail 50` |
+
+Keep the hidden files `local/.env.db` and `local/.env.backend`. Back them
+up securely. The backend file contains the key needed to read saved storage
+credentials. Keep the Docker volumes `filestor-local-postgres` and
+`filestor-local-cache`. The first holds your database and the second holds
+preview data. This setup supports one local installation per Docker engine.
+
+To save a database backup while the app is running, run this from
+`filestor-app/local`. The command writes a private, dated SQL file to your
+home folder. Check that the command succeeds before relying on the backup.
+
+```bash
+(umask 077 && docker compose exec -T db pg_dump -U filestor_admin -d filestor --no-owner --no-privileges > "$HOME/filestor-$(date +%Y%m%d-%H%M%S).sql")
+```
+
+Store the backup privately with the two environment files. Back up your
+storage provider’s data separately. Files, boards and issues live there.
+
+### If something goes wrong
+
+| Symptom | What to do |
+| --- | --- |
+| Docker cannot connect | Start Docker Desktop or the Docker service. Retry `docker info`. |
+| Port already in use | Stop the other app using port 30000 or 40000, then run `bash setup.sh` again. |
+| Build interrupted or service unhealthy | Check your internet connection and free disk space. Run `docker compose logs --tail 50`, then retry `bash setup.sh`. Keep logs private. |
+| Setup stopped before you finished | Run `bash setup.sh` again. It reuses the credentials and skips account creation if a user exists. |
+| Setup returns HTTP 400 | Check your email, try a username like `alex`, and check the password length. Retry `bash setup.sh`. |
+| Missing credentials or database volume | Check that you are in the original checkout and using the same Docker engine. Restore missing files from your backup. Avoid generating new keys for an existing database. |
+| Login fails | Use `http://localhost:30000/login` and the owner email. The local setup has no email delivery configured. |
+
+## Manual installation
+
+
 Start your first workspace on a trusted local machine with authentication
 enabled. Docker runs PostgreSQL. Bun starts the backend and the Next.js
 frontend on the host. You can sign in before connecting storage. You don't

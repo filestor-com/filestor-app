@@ -8,10 +8,10 @@ export const metadata = {
 };
 
 export default function DocsIndexPage() {
-  const sections = docsNavigation().slice(1);
+  const [root, ...sections] = docsNavigation();
   return (
     <DocsArticle
-      title="Filestor"
+      title={root.label}
       description="Guides for setting up Filestor, running a workspace, managing notes and files, and tracking work in Issues and Boards, plus the API for automating it all."
     >
       {sections.map((section) => (

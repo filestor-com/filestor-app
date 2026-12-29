@@ -1,5 +1,5 @@
 import { MONTHLY_PRICE, SERVICE_CHARGE, TEAM_EXAMPLE } from "@/lib/plan";
-import { filestorWebUrl } from "@/lib/marketing-repositories";
+import { filestorAppUrl } from "@/lib/marketing-repositories";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { MarketingPageHeading, MarketingPageShell } from "@/components/marketing-page-shell";
@@ -118,7 +118,7 @@ export default function PricingPage() {
             {plan.note && <p className="mt-4 text-sm text-text-secondary">{plan.note}</p>}
 
             {plan.name === "Self-hosted" ? (
-              <a href={filestorWebUrl} target="_blank" rel="noopener noreferrer" className={actionClass}>
+              <a href={filestorAppUrl} target="_blank" rel="noopener noreferrer" className={actionClass}>
                 {plan.cta} <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             ) : (

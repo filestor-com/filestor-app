@@ -1,0 +1,82 @@
+# For a trusted local machine only. Run "bash setup.sh" here first.
+name: filestor-local
+services:
+  db:
+    build:
+      context: ../db
+      dockerfile: Dockerfile.postgres
+    env_file: .env.db
+    environment:
+      POSTGRES_DB: filestor
+      POSTGRES_USER: filestor_admin
+      POSTGRES_APP_USER: filestor_app
+    entrypoint: ["bash", "/usr/local/bin/filestor-entrypoint.sh"]
+    command: ["postgres", "-c", "shared_preload_libraries=pg_textsearch"]
+    shm_size: 2560m
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ../db/initdb:/docker-entrypoint-initdb.d:ro
+      - ../db/filestor-entrypoint.sh:/usr/local/bin/filestor-entrypoint.sh:ro
+    healthcheck:
+      # The temporary server used during initdb accepts socket connections only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "filestor_admin", "-d", "filestor"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ../backend
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env.backend
+    environment:
+      # Local HTTP only. Production requires HTTPS origins.
+      NODE_ENV: development
+      AUTH_ENABLED: "true"
+      PORT: "40000"
+      APP_URL: http://localhost:30000
+      BETTER_AUTH_URL: http://localhost:40000
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: filestor
+      POSTGRES_USER: filestor_app
+    ports:
+      - "127.0.0.1:40000:40000"
+    stop_grace_period: 40s
+    volumes:
+      - cache:/var/lib/filestor/data
+    healthcheck:
+      test: ["CMD", "bun", "-e", "if (!(await fetch('http://127.0.0.1:40000/api/health')).ok) process.exit(1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: Dockerfile.frontend
+      args:
+        APP_URL: http://localhost:30000
+        NEXT_PUBLIC_APP_URL: http://localhost:30000
+        NEXT_PUBLIC_API_URL: http://localhost:40000
+        NEXT_PUBLIC_AUTH_ENABLED: "true"
+        API_PROXY_URL: http://backend:40000
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:30000:30000"
+    healthcheck:
+      test: ["CMD", "bun", "-e", "if (!(await fetch('http://127.0.0.1:30000/api/health')).ok) process.exit(1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  postgres:
+    external: true
+    name: filestor-local-postgres
+  cache:
+    external: true
+    name: filestor-local-cache
