@@ -1,0 +1,33 @@
+{
+  "name": "filestor",
+  "private": true,
+  "workspaces": ["frontend", "backend", "backend/shared"],
+  "scripts": {
+    "dev": "bun run --filter '*' dev",
+    "dev:backend": "bun run --filter @filestor/backend dev",
+    "dev:frontend": "bun run --filter @filestor/frontend dev"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1187.0",
+    "@playwright/test": "1.65.1",
+    "otplib": "^13.6.0",
+    "pg": "^8.23.1",
+    "supports-color": "^7.2.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "vite": "8.4.2",
+    "es-toolkit": "1.53.1",
+    "esbuild": "^0.28.2",
+    "postcss": "^8.5.34",
+    "sharp": "^0.35.6",
+    "nanoid": "^3.3.18",
+    "defu": "^6.1.7",
+    "next": "15.5.29",
+    "parse5": "8.1.1",
+    "@xmldom/xmldom": "^0.9.12",
+    "katex": "^0.19.0",
+    "source-map-js": "^1.2.2",
+    "argparse": "^2.0.1"
+  }
+}

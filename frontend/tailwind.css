@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import "./themes/light.css";
+@import "./themes/dark.css";
+@import "./themes/high-contrast.css";
+
+@theme {
+  /* --font-sans is set below to the self-hosted Geist face that
+     next/font/local declares in app/layout.tsx. */
+
+  /* Page titles (docs/design/ui-refresh.md § 3.3): Geist 500, on H1
+     page titles only — pair `font-title` with `font-medium`. */
+  --font-title: var(--font-geist);
+
+  /* Type scale (§ 3.3): 12 meta · 13 controls · 14 UI body · 16 note body
+     (1.7 line height, 760 px measure) · 22 H2 · 32–44 page titles. */
+  --text-meta: 0.75rem;
+  --text-control: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-note: 1rem;
+  --text-note--line-height: 1.7;
+  --text-h2: 1.375rem;
+  --text-title: clamp(2rem, 1.25rem + 2.5vw, 2.75rem);
+  --container-note: 47.5rem;
+
+  --color-bg-primary: var(--color-bg-primary);
+  --color-bg-secondary: var(--color-bg-secondary);
+  --color-bg-sidebar: var(--color-bg-sidebar);
+  --color-bg-titlebar: var(--color-bg-titlebar);
+  --color-bg-hover: var(--color-bg-hover);
+  --color-bg-selected: var(--color-bg-selected);
+  --color-text-on-selected: var(--color-text-on-selected);
+  --color-bg-toolbar: var(--color-bg-toolbar);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-border: var(--color-border);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-strong: var(--color-border-strong);
+  --color-text-on-accent: var(--color-text-on-accent);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --color-text-on-danger: var(--color-text-on-danger);
+  --color-shadow: var(--color-shadow);
+}
+
+:root {
+  /* The Geist variable ends with the metric-adjusted and system fallbacks.
+     Unlayered, so it overrides Tailwind's default theme value. */
+  --font-sans: var(--font-geist);
+}
+
+body {
+  font-family: var(--font-sans), -apple-system, "Segoe UI", system-ui, sans-serif;
+  /* 14 px UI body; components set the other steps of the scale. */
+  font-size: var(--text-body);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+/* prefers-reduced-motion turns transitions off (docs/design/ui-refresh.md
+   § 3.5). Animations such as loading spinners keep running: they carry
+   state, not decoration. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

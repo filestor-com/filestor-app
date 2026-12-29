@@ -1,0 +1,35 @@
+node_modules/
+.next/
+dist/
+*.db
+*.db-journal
+.env
+.env.*
+!.env.example
+backend/.env
+.env.local
+test-results/
+playwright-report/
+coverage/
+.vitest/
+.worktrees/
+# Build artifacts
+*.tsbuildinfo
+package-lock.json
+# Go build artifacts
+agent/filestor-agent
+agent/filestor-release-sign
+agent/*.bak
+backups/
+
+# Private working documents and local tooling
+/docs/design/
+/docs/superpowers/
+/.cursor/
+/AGENTS.md
+/*findings*.md
+/*review*.md
+*.wip.md
+*.key
+*.pem
+/agent/release-public-keys.txt

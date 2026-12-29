@@ -1,0 +1,61 @@
+# Frontend (Next.js) image. Build from the repository root: the frontend
+# imports @filestor/shared from backend/shared through the Bun workspace, so a
+# frontend/-only context cannot resolve it.
+#
+#   docker build -f Dockerfile.frontend \
+#     --build-arg NEXT_PUBLIC_API_URL=https://api.example.com .
+#
+# next build inlines NEXT_PUBLIC_* values and bakes the /api/* rewrite target
+# into the build, so every setting below is a build argument; changing one
+# needs a rebuild. Unset values keep the code's own defaults.
+FROM docker.io/oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS base
+
+WORKDIR /app
+
+COPY package.json bun.lock ./
+COPY frontend/package.json ./frontend/package.json
+COPY backend/package.json ./backend/package.json
+COPY backend/shared/package.json ./backend/shared/package.json
+# No lifecycle scripts: Next.js and its native packages ship prebuilt binaries.
+RUN bun install --frozen-lockfile --ignore-scripts
+
+# Explicit paths keep a local checkout's frontend/node_modules and .next out of
+# the image without changing the shared root .dockerignore.
+COPY backend/shared/src ./backend/shared/src
+COPY frontend/app ./frontend/app
+COPY frontend/components ./frontend/components
+COPY frontend/lib ./frontend/lib
+COPY frontend/themes ./frontend/themes
+COPY frontend/types ./frontend/types
+COPY frontend/middleware.ts frontend/next.config.ts frontend/next-env.d.ts \
+     frontend/postcss.config.mjs frontend/tailwind.css frontend/tsconfig.json \
+     ./frontend/
+
+ARG NEXT_PUBLIC_API_URL
+ARG API_PROXY_URL
+ARG MAX_UPLOAD_BYTES
+ARG NEXT_PUBLIC_APP_URL
+ARG NEXT_PUBLIC_APP_TRUSTED_ORIGINS
+ARG APP_URL
+ARG APP_TRUSTED_ORIGINS
+ARG NEXT_PUBLIC_AUTH_ENABLED
+ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_AGENT_RELEASE_PUBLIC_KEYS
+
+ENV NEXT_TELEMETRY_DISABLED=1
+WORKDIR /app/frontend
+RUN NODE_ENV=production bun run build \
+    && rm -rf .next/cache \
+    && mkdir -p .next/cache \
+    && chown -R bun:bun .next
+
+ENV NODE_ENV=production
+ENV PORT=30000
+# Runtime settings for middleware and the Next.js request buffer.
+ENV MAX_UPLOAD_BYTES=${MAX_UPLOAD_BYTES}
+ENV APP_URL=${APP_URL}
+ENV APP_TRUSTED_ORIGINS=${APP_TRUSTED_ORIGINS}
+USER bun
+EXPOSE 30000
+
+CMD ["bun", "run", "start"]

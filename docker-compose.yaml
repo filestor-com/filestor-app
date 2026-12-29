@@ -1,0 +1,58 @@
+# Application stack (backend). The Postgres database runs as a SEPARATE
+# stack under db/ so it can start/stop independently — bring the DB up FIRST
+# (see db/docker-compose.yaml), then this stack:
+#
+#   docker compose -f db/docker-compose.yaml up -d   # database
+#   docker compose up -d                             # backend
+#
+# This stack joins the same external `filestor-net` network and reaches the
+# DB at `postgres-filestor:5432`. There is no depends_on across stacks — the
+# backend fails fast at boot if the DB isn't up yet, so start the DB first.
+services:
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      # The DB connection is built from POSTGRES_* in backend/.env (via
+      # env_file above) — no DATABASE_URL. For this in-network backend,
+      # backend/.env must set POSTGRES_HOST=postgres-filestor (the .env.example
+      # default targets host dev) so it reaches the DB over filestor-net.
+      #
+      # PORT and FILESTOR_DATA_DIR are container-topology values: they
+      # deliberately take precedence over env_file so they stay aligned with
+      # the port mapping and the mounted volume below. Override per-deploy via
+      # shell env (e.g. `PORT=... docker compose up`), not backend/.env.
+      PORT: ${PORT:-40000}
+      # Office-doc preview cache (rendered PDFs). Search no longer uses
+      # local disk after migration 0016 — this dir is for office
+      # conversion only.
+      FILESTOR_DATA_DIR: ${FILESTOR_DATA_DIR:-/var/lib/filestor/data}
+    ports:
+      - "40000:40000"
+    restart: unless-stopped
+    # Must exceed the backend's 30 s shutdown drain, so an in-flight guarded
+    # custom-hostname delete finishes before the database closes
+    stop_grace_period: 40s
+    volumes:
+      - filestor-backend-data:/var/lib/filestor/data
+    networks:
+      - filestor-net
+
+networks:
+  # Shared with the db stack (db/docker-compose.yaml). external:true +
+  # explicit name so both separate compose projects attach to the SAME
+  # network. Bootstrap once: docker network create filestor-net
+  filestor-net:
+    external: true
+    name: filestor-net
+
+volumes:
+  # external:true with explicit name so compose never fabricates a parallel
+  # project-prefixed volume and orphans the original. Bootstrap a fresh host:
+  #     docker volume create filestor-backend-data
+  filestor-backend-data:
+    external: true
+    name: filestor-backend-data

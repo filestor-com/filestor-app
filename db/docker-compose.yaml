@@ -1,0 +1,99 @@
+# Postgres database stack. Runs SEPARATELY from the backend/frontend so the
+# DB starts and stops on its own lifecycle. Bring it up first:
+#
+#   docker network create filestor-net           # one-time; shared with the app stack
+#   docker volume create filestor-postgres-data  # one-time
+#   docker compose -f db/docker-compose.yaml up -d
+#
+# Stop/start independently of the app:
+#   docker compose -f db/docker-compose.yaml stop
+#   docker compose -f db/docker-compose.yaml start
+#
+# The backend (../docker-compose.yaml) joins the same external `filestor-net`
+# network and reaches this DB at `postgres-filestor:5432`.
+services:
+  postgres-filestor:
+    # Custom image: postgres:17.12-bookworm + Timescale's pg_textsearch BM25
+    # extension baked in. See Dockerfile.postgres. The extension needs
+    # `shared_preload_libraries=pg_textsearch`, set via `command:`.
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
+    image: filestor-postgres:17.12-pg-textsearch
+    # Pin the container name so it stays stable regardless of compose
+    # project name. db/backup-db.sh and the docs reference this exact name.
+    container_name: postgres-filestor
+    entrypoint: ["bash", "/usr/local/bin/filestor-entrypoint.sh"]
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_textsearch
+    # Postgres's dynamic shared memory lives in /dev/shm, which Docker and
+    # Podman cap at 64 MB. pg_textsearch keeps every BM25 index's state in
+    # one shared-memory area that may grow to pg_textsearch.memory_limit
+    # (2 GB by default); at the 64 MB cap the next allocation failed, a
+    # backend segfaulted and the server went through crash recovery. Size it
+    # to that limit plus room for parallel-query segments. tmpfs pages cost
+    # memory only when used. Takes effect when the container is recreated.
+    shm_size: 2560m
+    # DB credentials (POSTGRES_DB/USER/PASSWORD) come from db/.env — a
+    # dedicated file holding ONLY the Postgres creds, so the DB container
+    # never receives backend/.env's app secrets (FILESTOR_DATA_KEY, Stripe,
+    # Better Auth, …). Keep these creds in sync with backend/.env. See
+    # db/.env.example.
+    #
+    # required:true — the Postgres image cannot start without POSTGRES_PASSWORD,
+    # so fail fast with a clear "env file not found" if db/.env is missing
+    # rather than crashing the container at runtime.
+    env_file:
+      - path: .env
+        required: true
+    healthcheck:
+      # `$$` escapes compose substitution so the literals `$POSTGRES_USER`
+      # / `$POSTGRES_DB` reach the container, where pg_isready reads them
+      # from the env the postgres image already set.
+      # -h 127.0.0.1: TCP only opens on the FINAL server. While db/initdb
+      # runs, the image's temporary server listens on the socket alone, so
+      # a socket check would report healthy before the app role exists.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      # Host-published port for laptop access (psql, GUIs, e2e tests).
+      # Container always listens on 5432; this only maps the host side.
+      # Loopback only: a bare "54320:5432" publishes on every host interface,
+      # handing the superuser login to anyone who can reach the host. The
+      # backend container uses filestor-net, not this port. To reach the DB
+      # from another machine, tunnel over SSH rather than widening the bind
+      - "127.0.0.1:54320:5432"
+    restart: unless-stopped
+    volumes:
+      - filestor-postgres-data:/var/lib/postgresql/data
+      # First-boot bootstrap: creates pg_textsearch and the least-privilege
+      # app role (POSTGRES_APP_USER) that owns POSTGRES_DB. Runs once, on an
+      # empty data volume. Mounted rather than baked into the image, which
+      # must carry no init hooks.
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      # Validates the db/initdb credentials before initdb runs on an empty
+      # volume, then hands over to the image's own entrypoint.
+      - ./filestor-entrypoint.sh:/usr/local/bin/filestor-entrypoint.sh:ro
+    networks:
+      - filestor-net
+
+networks:
+  # Shared with the app stack (../docker-compose.yaml). external:true +
+  # explicit name so both stacks attach to the SAME network even though
+  # they're separate compose projects. Bootstrap once:
+  #     docker network create filestor-net
+  filestor-net:
+    external: true
+    name: filestor-net
+
+volumes:
+  # external:true with explicit name so compose never fabricates a parallel
+  # project-prefixed volume and orphans the original. Bootstrap once:
+  #     docker volume create filestor-postgres-data
+  filestor-postgres-data:
+    external: true
+    name: filestor-postgres-data

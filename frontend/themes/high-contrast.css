@@ -1,0 +1,32 @@
+/* High-contrast theme — docs/design/ui-refresh.md § 3.2. Selection uses the
+   accent's yellow, so anything on a selected row uses text-on-selected. */
+[data-theme="high-contrast"] {
+  color-scheme: dark;
+  --color-bg-primary: #000000;
+  --color-bg-secondary: #000000;
+  --color-bg-sidebar: #000000;
+  --color-bg-titlebar: #000000;
+  --color-bg-toolbar: #000000;
+  --color-bg-hover: #1a1a1a;
+  --color-bg-selected: #ffff00;
+  --color-text-on-selected: #000000;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #ffffff;
+  --color-text-muted: #cccccc;
+  --color-border: #ffffff;
+  --color-border-subtle: #666666;
+  --color-border-strong: #ffffff;
+  --color-accent: #ffff00;
+  --color-accent-hover: #ffff33;
+  --color-text-on-accent: #000000;
+  --color-accent-soft: #1a1a1a;
+  --color-success: #00ff66;
+  --color-warning: #ffb000;
+  --color-danger: #ff6b6b;
+  --color-text-on-danger: #000000;
+  --color-shadow: none;
+  --radius-panel: 10px;
+  --radius-button: 8px;
+  --radius-input: 8px;
+  --sidebar-blur: none;
+}

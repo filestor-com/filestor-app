@@ -1,0 +1,31 @@
+/* Dark theme — docs/design/ui-refresh.md § 3.2. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg-primary: #191918;
+  --color-bg-secondary: #1e1e1d;
+  --color-bg-sidebar: #202020;
+  --color-bg-titlebar: #191918;
+  --color-bg-toolbar: #191918;
+  --color-bg-hover: #2a2a28;
+  --color-bg-selected: #32312e;
+  --color-text-on-selected: #edebe6;
+  --color-text-primary: #edebe6;
+  --color-text-secondary: #c4c1ba;
+  --color-text-muted: #a3a09a;
+  --color-border: #363532;
+  --color-border-subtle: #2c2b29;
+  --color-border-strong: #7d7b76;
+  --color-accent: #7c9ef0;
+  --color-accent-hover: #94b0f3;
+  --color-text-on-accent: #111827;
+  --color-accent-soft: #24304a;
+  --color-success: #7cc49a;
+  --color-warning: #e0b054;
+  --color-danger: #f08c6e;
+  --color-text-on-danger: #111827;
+  --color-shadow: rgb(0 0 0 / 0.4);
+  --radius-panel: 10px;
+  --radius-button: 8px;
+  --radius-input: 8px;
+  --sidebar-blur: none;
+}

@@ -1,0 +1,25 @@
+# Build context for Dockerfile.frontend (BuildKit reads <Dockerfile>.dockerignore).
+# Allowlist: send the builder only what the recipe copies, so a development
+# checkout's .env files, node_modules and .next never leave the machine.
+*
+!package.json
+!bun.lock
+!frontend/package.json
+!backend/package.json
+!backend/shared/package.json
+!backend/shared/src
+!frontend/app
+!frontend/components
+!frontend/lib
+!frontend/themes
+!frontend/types
+!frontend/middleware.ts
+!frontend/next.config.ts
+!frontend/next-env.d.ts
+!frontend/postcss.config.mjs
+!frontend/tailwind.css
+!frontend/tsconfig.json
+**/node_modules
+**/.next
+**/.env
+**/.env.*

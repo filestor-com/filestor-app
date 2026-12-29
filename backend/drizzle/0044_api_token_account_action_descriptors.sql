@@ -1,0 +1,36 @@
+-- J/4.6: account-scope action descriptors (docs/design/api-token-account-action-descriptors.md §4.8).
+-- One transactional migration: the two account operations join both persisted
+-- operation_id vocabularies (each CHECK is its 0041 expression byte-identical
+-- plus one appended branch), the account audit gains the success-only
+-- publish.handle.update / publish.domain.update branch (the 0043 expression
+-- byte-identical plus one appended branch) and their two nullable value
+-- columns with their own CHECK. No row is read, copied or rewritten, and no
+-- issuance or route is wired here.
+ALTER TABLE "api_token_action_request" DROP CONSTRAINT "api_token_action_request_operation_valid";
+--> statement-breakpoint
+ALTER TABLE "security_audit_event" DROP CONSTRAINT "security_audit_payload_valid";
+--> statement-breakpoint
+ALTER TABLE "security_audit_event" DROP CONSTRAINT "security_audit_action_proof_valid";
+--> statement-breakpoint
+ALTER TABLE "security_audit_event" ADD COLUMN "previous_value" text;
+--> statement-breakpoint
+ALTER TABLE "security_audit_event" ADD COLUMN "new_value" text;
+--> statement-breakpoint
+ALTER TABLE "api_token_action_request" ADD CONSTRAINT "api_token_action_request_operation_valid" CHECK (("api_token_action_request"."operation_id", "api_token_action_request"."route_identity", "api_token_action_request"."impact_fingerprint" IS NOT NULL) IN (('roots.create', 'POST /api/roots', false), ('roots.delete', 'DELETE /api/roots/:id', true), ('roots.updateReadMode', 'PATCH /api/roots/:id', false), ('roots.updateVersioning', 'PATCH /api/roots/:id/versioning', false), ('agents.create', 'POST /api/agents', false), ('agents.delete', 'DELETE /api/agents/:id', true), ('agents.updatePolicy', 'PATCH /api/agents/:id', false), ('agents.setTunnel', 'PUT /api/agents/:id/tunnel', false), ('groups.delete', 'DELETE /api/groups/:id', true), ('groups.addMember', 'POST /api/groups/:id/members', false), ('groups.removeMember', 'DELETE /api/groups/:id/members/:userId', false), ('groups.grantAcl', 'PUT /api/groups/:id/acl', false), ('groups.revokeAcl', 'DELETE /api/groups/:id/acl', false)) OR (("api_token_action_request"."operation_id", "api_token_action_request"."route_identity", "api_token_action_request"."impact_fingerprint" IS NOT NULL) IN (('publish.handle.update', 'PUT /api/publish/profile', true), ('publish.domain.update', 'PUT /api/publish/domain', true))));
+--> statement-breakpoint
+ALTER TABLE "security_audit_event" ADD CONSTRAINT "security_audit_publish_values_valid" CHECK ((action = 'publish.handle.update' AND new_value IS NOT NULL AND new_value ~ '^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$' AND (previous_value IS NULL OR previous_value ~ '^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$')) OR (action = 'publish.domain.update' AND (new_value IS NULL OR (char_length(new_value) BETWEEN 4 AND 253 AND new_value ~ '^[a-z0-9.-]+$')) AND (previous_value IS NULL OR (char_length(previous_value) BETWEEN 4 AND 253 AND previous_value ~ '^[a-z0-9.-]+$'))) OR (action NOT IN ('publish.domain.update', 'publish.handle.update') AND previous_value IS NULL AND new_value IS NULL));
+--> statement-breakpoint
+ALTER TABLE "security_audit_event" ADD CONSTRAINT "security_audit_payload_valid" CHECK ((audience = 'account' AND permission IS NULL AND action IN ('api_token.create', 'api_token.rename', 'api_token.revoke', 'api_token.revoke_all') AND (
+    (outcome <> 'success' AND target_token_id IS NULL AND scope_names IS NULL AND expires_at IS NULL AND affected_count IS NULL)
+    OR (outcome = 'success' AND action = 'api_token.create' AND target_token_id IS NOT NULL AND scope_names IS NOT NULL AND expires_at IS NOT NULL AND affected_count IS NULL)
+    OR (outcome = 'success' AND action IN ('api_token.rename', 'api_token.revoke') AND target_token_id IS NOT NULL AND scope_names IS NULL AND expires_at IS NULL AND affected_count IS NULL)
+    OR (outcome = 'success' AND action = 'api_token.revoke_all' AND target_token_id IS NULL AND scope_names IS NULL AND expires_at IS NULL AND affected_count IS NOT NULL AND affected_count >= 0)
+  )) OR (audience = 'platform' AND action = 'platform.operation' AND target_token_id IS NULL AND scope_names IS NULL AND expires_at IS NULL AND affected_count IS NULL AND permission IS NOT NULL AND (
+    (platform_authority = 'app_admin' AND permission IN ('platform:releases:manage', 'platform:audit:manage'))
+    OR (platform_authority = 'better_auth_admin' AND permission IN ('auth-admin:users:manage', 'auth-admin:roles:manage', 'auth-admin:sessions:revoke'))
+  )) OR (audience = 'account' AND permission IS NULL AND action IN ('api_token.action_proof.request', 'api_token.action_proof.cancel', 'api_token.action_proof.redeem', 'api_token.action_proof.approve', 'api_token.action_proof.deny') AND scope_names IS NULL AND expires_at IS NULL AND affected_count IS NULL AND target_token_id IS NOT NULL AND (
+    (action IN ('api_token.action_proof.request', 'api_token.action_proof.cancel', 'api_token.action_proof.redeem') AND auth_method = 'api_token' AND api_token_id = target_token_id)
+    OR (action IN ('api_token.action_proof.approve', 'api_token.action_proof.deny') AND auth_method = 'session')
+  )) OR (audience = 'account' AND permission IS NULL AND action IN ('publish.handle.bootstrap', 'publish.template.update') AND outcome = 'success' AND target_token_id IS NULL AND scope_names IS NULL AND expires_at IS NULL AND affected_count IS NULL) OR (audience = 'account' AND permission IS NULL AND action IN ('publish.domain.refresh', 'publish.domain.verify') AND outcome = 'success' AND target_token_id IS NULL AND scope_names IS NULL AND expires_at IS NULL AND affected_count IS NULL) OR (audience = 'account' AND permission IS NULL AND action IN ('publish.domain.update', 'publish.handle.update') AND outcome = 'success' AND target_token_id IS NULL AND scope_names IS NULL AND expires_at IS NULL AND affected_count IS NULL));
+--> statement-breakpoint
+ALTER TABLE "security_audit_event" ADD CONSTRAINT "security_audit_action_proof_valid" CHECK ((action IN ('api_token.action_proof.request', 'api_token.action_proof.cancel', 'api_token.action_proof.redeem', 'api_token.action_proof.approve', 'api_token.action_proof.deny') AND operation_id IS NOT NULL AND action_request_id IS NOT NULL AND char_length(action_request_id) = 22 AND action_request_id ~ '^[A-Za-z0-9_-]{21}[AQgw]$' AND operation_id IN ('roots.create', 'roots.delete', 'roots.updateReadMode', 'roots.updateVersioning', 'agents.create', 'agents.delete', 'agents.updatePolicy', 'agents.setTunnel', 'groups.delete', 'groups.addMember', 'groups.removeMember', 'groups.grantAcl', 'groups.revokeAcl')) OR (action NOT IN ('api_token.action_proof.request', 'api_token.action_proof.cancel', 'api_token.action_proof.redeem', 'api_token.action_proof.approve', 'api_token.action_proof.deny') AND operation_id IS NULL AND action_request_id IS NULL) OR (action IN ('api_token.action_proof.request', 'api_token.action_proof.cancel', 'api_token.action_proof.redeem', 'api_token.action_proof.approve', 'api_token.action_proof.deny') AND operation_id IS NOT NULL AND action_request_id IS NOT NULL AND char_length(action_request_id) = 22 AND action_request_id ~ '^[A-Za-z0-9_-]{21}[AQgw]$' AND operation_id IN ('publish.handle.update', 'publish.domain.update')));

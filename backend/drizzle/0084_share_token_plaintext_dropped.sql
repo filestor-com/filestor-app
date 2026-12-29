@@ -1,0 +1,11 @@
+-- FIX-31 (issue #74, docs/design/fix-31-drop-share-token-plaintext.md):
+-- drop the legacy plaintext share-link token column.
+--
+-- Migration 0025 added token_hash and stopped writing `token`; 0033 made
+-- token_hash NOT NULL, dropped the plaintext unique index and removed `token`
+-- from the Drizzle schema, keeping the physical column only so pre-0033
+-- replicas could still SELECT it during that rolling deploy. Those replicas
+-- are long gone (main is 50 migrations later), no code reads the column, and
+-- any value left in it is a usable share link in plain text. Dropping it is
+-- irreversible by design: share resolution uses token_hash only.
+ALTER TABLE "share_token" DROP COLUMN IF EXISTS "token";

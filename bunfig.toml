@@ -1,0 +1,18 @@
+# Wait 14 days for new releases, except for explicit package overrides.
+[install]
+minimumReleaseAge = 1209600 # seconds (14 days)
+minimumReleaseAgeExcludes = [
+  "@xmldom/xmldom",
+  "argparse",
+  "defu",
+  "es-toolkit",
+  "esbuild",
+  "katex",
+  "nanoid",
+  "next",
+  "parse5",
+  "postcss",
+  "sharp",
+  "source-map-js",
+  "vite",
+]

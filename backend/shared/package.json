@@ -1,0 +1,35 @@
+{
+  "name": "@filestor/shared",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contracts": "./src/contracts.ts",
+    "./notes": "./src/notes.ts",
+    "./paths": "./src/paths.ts",
+    "./permissions": "./src/permissions.ts",
+    "./public-links": "./src/public-links.ts",
+    "./semver": "./src/semver.ts",
+    "./sorting": "./src/sorting.ts",
+    "./api-tokens": "./src/api-tokens.ts",
+    "./principal": "./src/principal.ts",
+    "./organization-reads": "./src/organization-reads.ts",
+    "./billing-mutations": "./src/billing-mutations.ts",
+    "./account-reads": "./src/account-reads.ts",
+    "./account-organizations": "./src/account-organizations.ts",
+    "./organization-mutations": "./src/organization-mutations.ts",
+    "./account-sessions": "./src/account-sessions.ts",
+    "./organization-invitations": "./src/organization-invitations.ts",
+    "./password-reset-recovery": "./src/password-reset-recovery.ts",
+    "./invitation-acceptance": "./src/invitation-acceptance.ts",
+    "./boards": "./src/boards.ts",
+    "./issues": "./src/issues.ts",
+    "./ticket-tree": "./src/ticket-tree.ts",
+    "./board-note-copy": "./src/board-note-copy.ts",
+    "./board-github": "./src/board-github.ts",
+    "./agent-installers": "./src/agent-installers.ts"
+  },
+  "dependencies": {
+    "better-auth": "1.7.16"
+  }
+}
