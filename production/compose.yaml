@@ -1,0 +1,119 @@
+# Fresh single-server installation. Run bash setup.sh from this directory.
+name: filestor-production
+services:
+  db:
+    build:
+      context: ../db
+      dockerfile: Dockerfile.postgres
+    restart: unless-stopped
+    env_file: .env.db
+    environment:
+      POSTGRES_DB: filestor
+      POSTGRES_USER: filestor_admin
+      POSTGRES_APP_USER: filestor_app
+    entrypoint: ["bash", "/usr/local/bin/filestor-entrypoint.sh"]
+    command: ["postgres", "-c", "shared_preload_libraries=pg_textsearch"]
+    shm_size: 2560m
+    networks: [database]
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ../db/initdb:/docker-entrypoint-initdb.d:ro
+      - ../db/filestor-entrypoint.sh:/usr/local/bin/filestor-entrypoint.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "filestor_admin", "-d", "filestor"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [app, database]
+    env_file:
+      - path: .env.mail
+        required: false
+      - .env.backend
+    environment:
+      NODE_ENV: production
+      AUTH_ENABLED: "true"
+      FILESTOR_BOARD_JOBS_ENABLED: "true"
+      FILESTOR_API_TOKENS_ENABLED: "false"
+      PORT: "40000"
+      APP_URL: &origin "https://${FILESTOR_DOMAIN:?Run bash setup.sh first}"
+      BETTER_AUTH_URL: *origin
+      TRUSTED_PROXIES: &proxy_ip "172.30.91.2"
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: filestor
+      POSTGRES_USER: filestor_app
+    stop_grace_period: 40s
+    volumes:
+      - cache:/var/lib/filestor/data
+    healthcheck:
+      test: ["CMD", "bun", "-e", "if (!(await fetch('http://127.0.0.1:40000/api/health')).ok) process.exit(1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: Dockerfile.frontend
+      args:
+        APP_URL: *origin
+        NEXT_PUBLIC_APP_URL: *origin
+        NEXT_PUBLIC_API_URL: *origin
+        NEXT_PUBLIC_AUTH_ENABLED: "true"
+        API_PROXY_URL: http://backend:40000
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [app]
+    healthcheck:
+      test: ["CMD", "bun", "-e", "if (!(await fetch('http://127.0.0.1:30000/login')).ok) process.exit(1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  proxy:
+    image: docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      app:
+        ipv4_address: *proxy_ip
+    environment:
+      FILESTOR_DOMAIN: ${FILESTOR_DOMAIN:?Run bash setup.sh first}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+networks:
+  database:
+    internal: true
+  app:
+    ipam:
+      config:
+        - subnet: 172.30.91.0/28
+          # Reserve .2 for the only trusted proxy, even when it starts last.
+          ip_range: 172.30.91.8/29
+
+volumes:
+  postgres:
+    external: true
+    name: filestor-production-postgres
+  cache:
+    external: true
+    name: filestor-production-cache
+  caddy:
+    external: true
+    name: filestor-production-caddy

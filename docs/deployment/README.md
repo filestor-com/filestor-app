@@ -1,9 +1,231 @@
-# Filestor Deployment Guide
+# Filestor deployment guide
 
-For a first installation on your computer, use the
-[local Compose quick start](../../README.md#self-hosting-quick-start).
-The local stack uses HTTP, development settings and separate volumes. This
-guide covers a production deployment with HTTPS and its own configuration.
+## Deploy with Docker Compose
+
+Start here for a **new server with a public domain**. You’ll set up one site,
+such as `https://files.example.com`, and sign in as its first workspace owner.
+The [installer](../../production/setup.sh) builds the app, creates its passwords
+and keys, and starts [four services](../../production/compose.yaml). Docker runs
+PostgreSQL, the backend, the frontend and Caddy. Caddy handles HTTPS.
+
+- **Trying Filestor on your own computer?** Follow the [local quick start](../../README.md#self-hosting-quick-start).
+- **Already running Filestor?** For this Compose installation, see [backups and updates](#back-up-and-update).
+  For a manual deployment, see the [release procedure](#release-procedure).
+  This installer does not import an existing database.
+
+### 1. Prepare a server and a domain
+
+You need a domain you control and a fresh **x86-64 Linux server** with a
+public IP address and SSH access. The database search extension needs AMD64.
+This walkthrough uses Ubuntu 24.04 LTS and one installation per Docker engine.
+
+1. In your hosting provider’s firewall, allow inbound TCP **80** and **443**
+   for the website. Keep your own SSH access. Leave ports 5432, 30000 and
+   40000 closed. Use a host where no other web server owns ports 80 and 443.
+2. In your domain’s DNS settings, add an **A** record. For
+   `files.example.com`, the name is usually `files` and the value is your
+   server’s public IPv4 address. Use DNS-only mode, including on Cloudflare.
+   Add an AAAA record only if this server also accepts traffic over IPv6.
+3. Replace `files.example.com` throughout this guide with the hostname you
+   chose. Connect to the server over SSH and run the remaining commands there.
+
+```bash
+uname -m
+getent ahostsv4 files.example.com
+```
+
+Expect `x86_64` and your server’s IP address. Wait for DNS to update if the
+address is wrong. [Caddy’s automatic HTTPS](https://caddyserver.com/docs/automatic-https)
+needs public DNS and reachable ports to obtain and renew certificates.
+
+### 2. Install the tools
+
+Use a trusted admin account. Install Git, OpenSSL, curl and a text editor.
+
+```bash
+sudo apt update
+sudo apt install -y git openssl curl nano
+```
+
+Follow [Docker’s Ubuntu installation instructions](https://docs.docker.com/engine/install/ubuntu/)
+through the **apt repository** and package installation steps. Include Buildx
+and the Docker Compose plugin. If using a non-root account, follow the
+[Docker permissions instructions](https://docs.docker.com/engine/install/linux-postinstall/),
+then disconnect and reconnect over SSH. Docker group membership grants
+root-level access. Give it only to trusted operators.
+
+```bash
+docker info --format '{{.Architecture}}'
+docker compose version
+docker buildx version
+```
+
+Check that all three commands succeed without `sudo` and the first prints
+`x86_64` or `amd64`. Use a current Compose plugin with `up --wait` and optional
+env file support. You do not need to install Bun, Node.js or PostgreSQL.
+
+### 3. Download Filestor
+
+```bash
+cd "$HOME"
+git clone https://github.com/filestor-com/filestor-app.git
+cd filestor-app/production
+```
+
+Stay in **`~/filestor-app/production`** for every Compose command below.
+The repository root contains a different Compose file.
+
+### 4. Set up outgoing email
+
+Configure mail before inviting anyone or relying on password recovery. You
+can create the first owner without it. If you skip this step, the backend
+may report an email delivery error during setup. It won’t print a sign-in or
+reset link in production.
+
+1. [Set up a sending domain in Cloudflare](https://developers.cloudflare.com/email-service/get-started/send-emails/).
+   Verify your sender and create an API token with **Send Email** permission
+   for that account. Keep the website’s DNS record in DNS-only mode.
+2. Create and open a private file. Enter secrets in the editor so they stay
+   out of shell history.
+
+```bash
+touch .env.mail
+chmod 600 .env.mail
+nano .env.mail
+```
+
+3. Paste the following three lines, replacing all example values. Save with
+   **Ctrl+O**, press **Enter**, then exit with **Ctrl+X**.
+
+```dotenv
+CLOUDFLARE_ACCOUNT_ID=your_account_id
+CLOUDFLARE_API_TOKEN=your_send_email_token
+FROM_EMAIL="Filestor <hello@example.com>"
+```
+
+See [auth emails](#auth-emails) for the Resend alternative and its signup
+limitations. If adding mail later, run `docker compose up -d --wait backend`
+and test delivery with a password reset for your own account.
+
+### 5. Create your workspace
+
+```bash
+bash setup.sh
+```
+
+Enter the hostname alone, for example `files.example.com`. The first build
+downloads images and compiles the website. It can take several minutes.
+The installer waits for PostgreSQL and the apps before asking for your account.
+
+| Prompt | What to enter |
+| --- | --- |
+| Owner email | An address you control. Use it to sign in. |
+| Username | A short name such as `alex`. |
+| Workspace name | A name such as `Acme Studio`. |
+| Password | A unique password of 8 to 128 characters. Save it in a password manager. The terminal hides your input. |
+| Confirm password | Enter the same password again. |
+
+The installer handles the one-time setup token and starts Caddy after the
+account is created. Keep the generated files private. `.env` holds the hostname,
+`.env.db` holds database credentials and `.env.backend` holds the app password,
+auth secret, storage encryption key and setup token. Losing the encryption key
+can make saved storage credentials unreadable.
+
+### 6. Check HTTPS and sign in
+
+```bash
+docker compose ps
+curl -I http://files.example.com/login
+curl -fsS https://files.example.com/api/health
+curl -fsS https://files.example.com/api/setup/status
+```
+
+- Expect `db`, `backend` and `frontend` to be healthy and `proxy` to be running.
+  Only the proxy publishes host ports.
+- The first URL should redirect to HTTPS. Certificate issuance can take a few
+  minutes after the proxy starts. Wait for a valid certificate before signing in.
+- The API should return `{"status":"ok"}` and `{"needsSetup":false}`.
+  If setup is still needed, go back to the server and run `bash setup.sh` again.
+
+Open `https://files.example.com/login` in your browser and use the **owner
+email and password**. On Home, open **Settings → Storage → Add storage**.
+Choose Cloudflare R2 for boards and issue databases. For files, Amazon S3 or
+a [Local Drive Agent](../../agent/README.md) are also options. Follow the
+storage guide at `/docs/storage` on your site. Upload a small file and refresh
+the page. Check that you can still open it.
+
+### Back up and update
+
+Run commands from `~/filestor-app/production`. For a normal stop and start,
+use `docker compose stop` and `docker compose up -d --wait`. External volumes
+named `filestor-production-postgres`, `filestor-production-cache` and
+`filestor-production-caddy` hold the database, preview cache and TLS state.
+Keep them across restarts. A volume on the same server is not a backup.
+
+1. **Make regular backups** and test restores on a separate machine. While
+   the database is running, run the [backup helper](../../production/backup.sh).
+
+```bash
+bash backup.sh
+```
+
+2. The script prints a private folder under your home directory. Check for
+   `database.sql`, `revision` and the hidden env files. Copy the whole folder
+   to encrypted storage off the server. Treat it like a password. A
+   `.partial` file means the dump did not complete. Back up object storage
+   and local files separately, including hidden `.filestor` folders.
+3. **Before an update**, schedule downtime, stop writes and take a fresh
+   backup. Leave the database running. Wait for the backup to succeed and
+   copy it off the server before continuing.
+
+```bash
+docker compose stop proxy frontend backend
+bash backup.sh
+```
+
+4. Update the original checkout and rerun the installer. It reuses the
+   saved settings and volumes, rebuilds the apps and runs database migrations.
+   Repeat [the HTTPS and sign-in checks](#6-check-https-and-sign-in).
+
+```bash
+git pull --ff-only
+bash setup.sh
+```
+
+If an update fails, keep the database and keys intact. An old image may be
+incompatible with a migrated database. For recovery, use a fresh database
+and matching secrets, keep all backends stopped and API tokens disabled, and
+restore as `filestor_app`. Read [backup and restore](#backup-and-restore)
+before restoring. The equivalent restore command for this stack, **only on
+an initialized, empty recovery database**, is below. Replace the path first.
+
+```bash
+docker compose exec -T db psql -v ON_ERROR_STOP=1 -U filestor_app -d filestor < /path/to/backup/database.sql
+```
+
+### Troubleshoot the Compose installation
+
+| Symptom | What to check |
+| --- | --- |
+| Docker permission denied | Reconnect over SSH and retry `docker info` as your deployment user. |
+| Address already in use | Check `sudo ss -ltnp` for port 80 or 443. Resolve the conflict before rerunning setup. |
+| Network pool overlaps | The app uses `172.30.91.0/28`. Choose a free private subnet in `compose.yaml` and adjust the allocation range and fixed proxy IP together. |
+| Build failed or service unhealthy | Check disk space with `df -h`. Inspect `docker compose logs --tail 50 db backend frontend`. Retry `bash setup.sh` after fixing the cause. |
+| Setup interrupted or password rejected | Rerun `bash setup.sh` in the same folder. Verify the email, username and password length. The script skips owner creation once a user exists. |
+| Certificate error | Check A and AAAA records, firewall rules and `docker compose logs --tail 50 proxy`. Point DNS directly to this server. Keep certificate verification enabled. |
+| Missing env file or volume | Confirm the checkout and Docker context. Restore matching files from backup. Never regenerate keys for an existing database. |
+| No reset or invitation email | Check the sender and token in `.env.mail`, then recreate the backend with `docker compose up -d --wait backend`. |
+
+Keep logs private. Avoid sharing `docker compose config` output because it
+can include passwords. Caddy forwards `/api/*` and the `/agent` WebSocket
+directly to the backend. The backend trusts only Caddy’s fixed address.
+Adding another proxy or CDN requires a separate [client address review](#client-addresses-and-proxies).
+
+## Manual deployment reference
+
+The remaining sections cover individual services, manual installation and
+advanced settings. If the Compose installation works, you’re done. Keep the
+root and `db/` Compose commands below separate from the production stack.
 
 ## Overview
 
@@ -320,7 +542,7 @@ reinitialize an existing volume as part of a routine restart.
 ### 1. Check out the repository
 
 ```bash
-git clone <your-repo-url> /opt/filestor
+git clone https://github.com/filestor-com/filestor-app.git /opt/filestor
 cd /opt/filestor
 ```
 
@@ -825,7 +1047,7 @@ curl https://api.filestor.example.com/api/health
 
 - frontend loads without runtime config errors
 - login works with username/password
-- setup is blocked once an initial org already exists, and `POST /api/setup` without the setup token answers `403`
+- setup is blocked once an owner exists (`409`). Before setup, a valid request without the setup token returns `403`
 - existing organizations can browse configured roots
 - search returns results after reindexing
 - invitations and password reset links open the correct frontend pages

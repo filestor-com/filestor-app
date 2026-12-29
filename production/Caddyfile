@@ -1,0 +1,9 @@
+{$FILESTOR_DOMAIN} {
+	@backend path /api /api/* /agent
+	handle @backend {
+		reverse_proxy backend:40000
+	}
+	handle {
+		reverse_proxy frontend:30000
+	}
+}

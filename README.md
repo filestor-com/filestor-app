@@ -6,7 +6,7 @@ Keep notes, files, issues and boards together in storage you control. Link a
 ticket to a board issue, let a coding agent work on it, and follow the related
 GitHub pull request through review and merge.
 
-[Self-hosting quick start](#self-hosting-quick-start) · [User guide](https://www.filestor.com/docs) · [Deployment runbook](docs/deployment/README.md)
+[Local quick start](#self-hosting-quick-start) · [Deploy with Docker Compose and HTTPS](docs/deployment/README.md#deploy-with-docker-compose) · [User guide](https://www.filestor.com/docs)
 
 ## Hosting options
 
@@ -166,7 +166,7 @@ enabled. Docker runs PostgreSQL. Bun starts the backend and the Next.js
 frontend on the host. You can sign in before connecting storage. You don't
 need Stripe or an email provider to create the first owner.
 
-**For a public server**, follow the [production runbook](docs/deployment/README.md#initial-provisioning)
+**For a public server**, follow the [production guide](docs/deployment/README.md#deploy-with-docker-compose)
 for HTTPS, persistent secrets, trusted proxies, email and production builds.
 Keep the development servers off the public internet.
 
