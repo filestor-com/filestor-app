@@ -3,7 +3,7 @@
 import { KeyRound } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { tokenTimestamp } from "@/lib/api-token-ui";
-import { API_TOKENS_ANCHOR } from "@/lib/settings-sections";
+import { API_TOKENS_ANCHOR, API_TOKENS_SETTINGS_PATH } from "@/lib/settings-sections";
 import { useApiTokens, type ApiTokenOwner } from "./use-api-tokens";
 import { ApiTokenRowActions } from "./api-token-row-actions";
 import { ApiTokenDraft } from "./api-token-draft";
@@ -11,11 +11,11 @@ import { ApiTokenDraft } from "./api-token-draft";
 /**
  * A full-page arrival at `#api-tokens` (the review and approval pages' return
  * link) finds no target until the session-gated card renders, so reveal the
- * card and focus its heading once it mounts. Sections above it (password,
- * action approvals) load afterwards and push it down, and the browser does not
- * anchor a scroller still at its top. So while `settled` is false (the account
- * page's signal that those sections are still loading) the card is revealed
- * again whenever its position changes. Observation ends when they settle (after
+ * card and focus its heading once it mounts. Action requests above it
+ * load afterwards and push it down, and the browser does not
+ * anchor a scroller still at its top. So while `settled` is false (the token
+ * page's signal that requests are still loading) the card is revealed
+ * again whenever its position changes. Observation ends when requests settle (after
  * one last reveal for the commit that renders them), when the user scrolls,
  * types or points, or when the card unmounts; it has no time limit.
  */
@@ -66,7 +66,7 @@ export function ApiTokensCard({ owner, arrivalSettled = true }: { owner: ApiToke
   const card = useRef<HTMLElement>(null);
   useRevealOnArrival(card, cardHeading, arrivalSettled);
   return <section ref={card} id={API_TOKENS_ANCHOR} aria-label="API tokens" className="rounded-[var(--radius-panel)] border border-border-subtle bg-bg-secondary shadow-[0_1px_2px_0_var(--color-shadow)]">
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 py-4"><div className="flex items-center gap-2"><KeyRound size={14} /><h2 ref={cardHeading} tabIndex={-1} className="text-base font-semibold">API tokens</h2></div>
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-6 py-4"><div className="flex items-center gap-2"><KeyRound size={14} /><h2 ref={cardHeading} tabIndex={-1} className="text-base font-semibold">Your tokens</h2></div>
       <button ref={newPreviewButton} type="button" disabled={!model.prerequisiteReady || !!model.draft} onClick={model.openDraft}
         aria-describedby={model.previewBlockedReason ? "api-token-preview-blocked" : undefined}
         className="rounded-[var(--radius-button)] border border-border px-3 py-1.5 text-sm disabled:opacity-50">New token preview</button></header>
@@ -76,7 +76,7 @@ export function ApiTokensCard({ owner, arrivalSettled = true }: { owner: ApiToke
       {model.availability === "unavailable" && <p role="status">{"API tokens are turned off on this server. An operator enables them with FILESTOR_API_TOKENS_ENABLED."}</p>}
       {model.availability === "wrongOrigin" && model.appOrigin && <p role="status">
         API tokens are managed at {model.appOrigin}, and this page is open at another address.{" "}
-        <a href={`${model.appOrigin}/settings/account#${API_TOKENS_ANCHOR}`} className="underline">Open this page at {model.appOrigin}</a>
+        <a href={`${model.appOrigin}${API_TOKENS_SETTINGS_PATH}`} className="underline">Open this page at {model.appOrigin}</a>
       </p>}
       {model.availability === "loadError" && <p role="status">Couldn't load API tokens. The list may be incomplete.</p>}
       {model.availability !== "loading" && <button type="button" disabled={model.refreshing} className="w-fit underline disabled:opacity-50" onClick={model.refresh}>{model.refreshing ? "Refreshing…" : model.availability === "ready" ? "Refresh tokens" : "Retry"}</button>}

@@ -12,7 +12,7 @@ export default function BoardsOverview() {
       description="Organize work into columns, assign it to teammates and follow each issue through the workflow."
     >
       <P>
-        Open <InlineLink href="/board">Board</InlineLink> and choose a board. Use{" "}
+        Open <InlineLink href="/board">Boards</InlineLink> and choose a board. Use{" "}
         <UiPath>List</UiPath> to compare priorities, assignees and due dates. Switch to{" "}
         <UiPath>Board</UiPath> to see the same issues grouped by status. Editors can move
         a card to change its status.

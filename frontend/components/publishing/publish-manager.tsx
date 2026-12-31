@@ -1,21 +1,16 @@
 "use client";
 
-import { type CSSProperties, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, RefreshCw, Trash2 } from "lucide-react";
+import type { CSSProperties } from "react";
+import { RefreshCw } from "lucide-react";
 import type { PublishTemplate } from "@/lib/api";
-import { Button, iconButtonClasses } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { ErrorBanner } from "@/components/ui/error-banner";
 import Link from "next/link";
 import { touchTarget } from "@/components/ui/styles";
 import { PageHeader } from "@/components/shell/page-header";
-import { useRemovalFocus } from "@/components/ui/use-removal-focus";
 import { usePublishManagement, usePublishingIdentity } from "./use-publish-management";
-import { copyTextToClipboard } from "@/lib/notes/clipboard";
 
 const THEMES: PublishTemplate["theme"][] = ["minimal", "docs", "blog", "book", "hugo-book", "magazine", "card"];
 const THEME_LABELS: Record<PublishTemplate["theme"], string> = {
@@ -32,10 +27,7 @@ const FONTS: PublishTemplate["font"][] = ["sans", "serif"];
 
 /**
  * Publish manager (Settings → Publishing, docs/design/ui-refresh.md § 5.7):
- * edit the publishing handle, custom domain and site-wide template, and
- * manage every published page (links, view counts, revoke). Publishing a
- * *specific* note still happens via the per-note PublishDialog ("Publish to
- * web").
+ * edit the publishing handle, custom domain and site-wide template.
  *
  * Keyed by the publishing identity (user and active workspace), so a change
  * of identity remounts it with a fresh load.
@@ -52,32 +44,8 @@ function PublishManagerPanel() {
     customDomainRoutingStatus, customDomainSslStatus, customDomainRoutingError, template, msg,
     siteTitleInput, setSiteTitleInput, saveSiteTitle,
     domainBusy, saveSlug, patch, saveCustomDomain, verifyCustomDomain, refreshCustomDomainRouting,
-    revoke, revoking, livePages, domainStatus, noWorkspace, pagesStale, refreshPages, canMutate
+    domainStatus, noWorkspace, canMutate,
   } = usePublishManagement();
-  const [copied, setCopied] = useState<string | null>(null);
-  /** The page whose Unpublish confirmation is open. */
-  const [unpublishing, setUnpublishing] = useState<{ id: string; filename: string } | null>(null);
-  const listRef = useRef<HTMLUListElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  // When the row holding focus goes — unpublished here, expired, or
-  // unpublished elsewhere — focus moves to the row that took its place (else
-  // the previous one, else the section heading) rather than the document. A
-  // failed revoke keeps the row, and focus stays on its button.
-  useRemovalFocus({
-    ids: livePages.map((page) => page.id),
-    listRef,
-    selector: "button[data-unpublish]",
-    fallbackRef: headingRef,
-  });
-
-  const copy = (text: string, id: string) => {
-    if (copyTextToClipboard(text)) {
-      setCopied(id);
-      setTimeout(() => setCopied(null), 1500);
-    }
-  };
-
   if (noWorkspace) {
     return (
       <div className="flex max-w-3xl flex-col gap-6">
@@ -112,7 +80,7 @@ function PublishManagerPanel() {
       <div>
         <PageHeader
           title="Publishing"
-          meta="Manage your public handle, the site-wide look of your published notes, and your live pages."
+          meta="Manage your public handle, custom domain and the look of your published notes."
         />
         {/* Always rendered (and never display:none), so saves and failures
             are announced when the message appears. */}
@@ -367,83 +335,6 @@ function PublishManagerPanel() {
           </div>
         </div>
       </section>
-
-      {/* Live pages */}
-      <section className="rounded-[var(--radius-panel)] border border-border bg-bg-secondary p-4">
-        <h2 ref={headingRef} tabIndex={-1} className="text-sm font-semibold text-text-primary focus:outline-none">
-          Published pages
-        </h2>
-        {pagesStale && (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <ErrorBanner className="min-w-0 flex-1">
-              Couldn&apos;t refresh your published pages; the links below may be out of date.
-            </ErrorBanner>
-            <Button size="sm" onClick={refreshPages}>Retry</Button>
-          </div>
-        )}
-        {livePages.length === 0 ? (
-          <p className="mt-2 text-xs text-text-muted">
-            You have no live pages. Publish a note from its “Publish to web” menu in the Notes view.
-          </p>
-        ) : (
-          <ul ref={listRef} className="mt-3 divide-y divide-border">
-            {livePages.map((p) => (
-              <li key={p.id} className="flex items-center gap-2 py-2 text-sm">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-text-primary">{p.filename}</div>
-                  {p.prettyUrl && <div className="truncate text-xs text-text-muted">{p.prettyUrl}</div>}
-                  <div className="text-xs text-text-muted">{p.accessCount} views</div>
-                </div>
-                {p.prettyUrl && (
-                  <>
-                    <IconButton
-                      aria-label="Copy link"
-                      icon={copied === p.id ? <Check size={14} /> : <Copy size={14} />}
-                      onClick={() => void copy(p.prettyUrl!, p.id)}
-                    />
-                    <a
-                      href={p.prettyUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="Open page"
-                      className={iconButtonClasses()}
-                    >
-                      <ExternalLink size={14} aria-hidden />
-                    </a>
-                  </>
-                )}
-                <IconButton
-                  aria-label="Unpublish"
-                  icon={<Trash2 size={14} />}
-                  data-unpublish
-                  data-row-id={p.id}
-                  // aria-disabled, not disabled: the button keeps focus (the
-                  // confirm dialog returns it here) while its revoke runs.
-                  aria-disabled={revoking.has(p.id) || !canMutate || undefined}
-                  onClick={() => {
-                    if (!revoking.has(p.id) && canMutate) setUnpublishing({ id: p.id, filename: p.filename });
-                  }}
-                  className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <ConfirmDialog
-        open={unpublishing !== null}
-        title="Unpublish page"
-        message={`Unpublish “${unpublishing?.filename ?? ""}”? This ends one page. Publishing again can reuse its public address.`}
-        confirmLabel="Unpublish"
-        danger
-        onConfirm={() => {
-          const target = unpublishing;
-          setUnpublishing(null);
-          if (!target) return;
-          void revoke(target.id);
-        }}
-        onCancel={() => setUnpublishing(null)}
-      />
     </div>
   );
 }

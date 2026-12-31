@@ -32,7 +32,7 @@ Pages can hold fewer than `limit` entries even when more follow: keep going unti
 
 ## Before you start
 
-- A token with `roots:read` and `files:read`: the **Files read-only** preset. Any role can use it. See [Create an API token](/docs/cookbook/api/create-a-token).
+- A token with `roots:read` and `files:read`: the **Files read-only** template. Any role can use it. See [Create an API token](/docs/cookbook/api/create-a-token).
 - `curl` and `jq`.
 
 ## Steps
@@ -190,7 +190,7 @@ The two numbers are equal.
 | `422` | A query value is out of range, such as `limit` above 500 | Fix the value |
 | `415` on Convert a document to PDF | Another file type, a file over 100 MB, or a document that failed to convert | Download the file instead |
 | `503` | The agent behind an agent root is offline or busy, or too many conversions are running | Wait the seconds in `Retry-After` when present, then try again |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `files:read` or `roots:read` | Create a token with the **Files read-only** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `files:read` or `roots:read` | Create a token with the **Files read-only** template |
 | `401 INVALID_API_TOKEN` | The token is wrong, expired or revoked | See [Create an API token](/docs/cookbook/api/create-a-token) |
 | `402 SUBSCRIPTION_REQUIRED` | The workspace's subscription has lapsed | Fix billing in the app |
 

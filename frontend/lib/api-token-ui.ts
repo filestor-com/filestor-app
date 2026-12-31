@@ -145,6 +145,16 @@ export const API_TOKEN_SCOPE_PRESENTATIONS = {
     "effect": "Invite people to the bound workspace (each invitation needs your approval in the browser) or cancel pending invitations, as a current admin or owner, within the plan and seat limit. The token receives each new invitation's link.",
     "boundary": "workspace"
   },
+  "context:team:read": {
+    label: "Read team context",
+    effect: "Read shared instructions and receive them before work. Team instructions take precedence over personal preferences.",
+    boundary: "workspace",
+  },
+  "context:read": {
+    label: "Read your agent context",
+    effect: "Read your private instructions and automatically receive matching guidance before work on Notes, Files, Issues and Boards in this workspace.",
+    boundary: "workspace",
+  },
   "issues:read": {
     label: "Read workspace issues",
     effect: "View readable ticket databases, tickets and activity. Reading Board links also requires Read Boards.",
@@ -172,7 +182,7 @@ export const API_TOKEN_SCOPE_PRESENTATIONS = {
   },
   "boards:manage": {
     "label": "Manage Boards",
-    "effect": "Create and archive boards and run GitHub sync and pull request housekeeping as an admin or owner; access changes stay in the browser.",
+    "effect": "Create, archive and restore boards, edit states and default views, inspect GitHub links and hide pull requests as an admin or owner. Access changes stay in the browser.",
     "boundary": "workspace"
   },
   "account:profile:read": {
@@ -325,8 +335,9 @@ export function deriveTokenScopeOptions(role: OrganizationRole | null, catalog: 
     const selectable = !!presentation && presentation.boundary === row.boundary && row.boundary === "workspace"
       && row.availability === "implemented" && required !== undefined && rank !== undefined && rank >= required;
     return { ...row, label: presentation?.label ?? "Unrecognized permission", effect: presentation?.effect ?? "This permission needs a reviewed description before it can be selected.", selectable,
-      reason: selectable ? null : !presentation ? "Not available in this interface" : row.availability === "staged" || row.boundary !== "workspace" || required === undefined
-        ? "Not available on this server version" : rank === undefined ? "Choose a workspace and load your role" : "Your workspace role does not allow this permission" };
+      reason: selectable ? null : row.availability === "staged" ? "Not available on this server version"
+        : !presentation || row.boundary !== "workspace" || required === undefined ? "Not available in this interface"
+        : rank === undefined ? "Choose a workspace and load your role" : "Your workspace role does not allow this permission" };
   });
 }
 /** The areas the selected-workspace permissions are grouped into
@@ -349,23 +360,38 @@ export function tokenScopeArea(scope: string): TokenScopeArea {
   return "workspace";
 }
 
-/** Starting selections for the common jobs (§ 6). A preset fills the
- *  selection, which stays editable; none is chosen by default. */
-export type TokenPresetId = "board-agent" | "board-manager" | "files-read" | "files-write";
+/** Editable workspace templates. Context always requires its own opt-in. */
+export type TokenPresetId = "board-agent" | "board-manager" | "files-read" | "files-write"
+  | "issues-agent" | "issues-boards" | "workspace-read" | "workspace-agent";
 export interface TokenPreset { id: TokenPresetId; label: string; description: string; scopes: readonly ApiTokenScope[] }
+
+function template(id: TokenPresetId, label: string, description: string, ...grants: ApiTokenScope[]): TokenPreset {
+  return { id, label, description, scopes: Object.freeze(["roots:read" as const, ...grants]) };
+}
+
 export const API_TOKEN_PRESETS: readonly TokenPreset[] = Object.freeze([
-  { id: "board-agent", label: "Board agent", description: "Read and update issues on boards.", scopes: Object.freeze(["roots:read", "boards:read", "boards:write"] as ApiTokenScope[]) },
-  { id: "board-manager", label: "Board manager", description: "Board agent, plus creating and managing boards.", scopes: Object.freeze(["roots:read", "boards:read", "boards:write", "boards:manage"] as ApiTokenScope[]) },
-  { id: "files-read", label: "Files read-only", description: "List and read files in storage.", scopes: Object.freeze(["roots:read", "files:read"] as ApiTokenScope[]) },
-  { id: "files-write", label: "Files read and write", description: "Read, upload, change and delete files.", scopes: Object.freeze(["roots:read", "files:read", "files:write"] as ApiTokenScope[]) },
+  template("files-read", "Files read-only", "Read notes and download files.", "files:read"),
+  template("files-write", "Files read and write", "Read, create, edit and delete notes and files.", "files:read", "files:write"),
+  template("issues-agent", "Issues agent", "Read, create, update and archive workspace issues and add comments.", "issues:read", "issues:write"),
+  template("board-agent", "Board agent", "Read boards and work on their issues, including moving and archiving them.", "boards:read", "boards:write"),
+  template("issues-boards", "Issues and boards", "Work on workspace issues and board issues and link them together.",
+    "issues:read", "issues:write", "boards:read", "boards:write"),
+  template("workspace-read", "Workspace read-only", "Read notes, files, issues and boards without changing them.",
+    "files:read", "issues:read", "boards:read"),
+  template("workspace-agent", "Workspace agent", "Read, edit and delete notes and files. Work on issues and boards, including linking and archiving issues.",
+    "files:read", "files:write", "issues:read", "issues:write", "boards:read", "boards:write"),
+  template("board-manager", "Board manager", "Work on board issues and create, configure and archive boards.",
+    "boards:read", "boards:write", "boards:manage"),
 ]);
 export interface TokenPresetOption extends TokenPreset { selectable: boolean; reason: string | null; selected: boolean }
 /** Each preset against the current options: selectable only when every one
  *  of its permissions is (so it respects the role and the server version),
  *  with the first blocking permission's reason; `selected` when the
- *  selection is exactly the preset's. */
+ *  selection matches except for the independent context permission. */
 export function derivePresetOptions(options: readonly TokenScopeOption[], selected: readonly string[]): TokenPresetOption[] {
   const chosen = new Set(selected);
+  chosen.delete("context:read");
+  chosen.delete("context:team:read");
   return API_TOKEN_PRESETS.map(preset => {
     // A permission missing from the options blocks the preset too.
     const rows = preset.scopes.map(scope => options.find(row => row.scope === scope));

@@ -26,7 +26,7 @@ Use these examples on disposable files. Replace the sample paths with your own a
 
 ## Before you start
 
-- Use a token with `files:read` and `files:write` from the **Files read and write** preset. Your role must be editor, admin or owner. See [Create an API token](/docs/cookbook/api/create-a-token).
+- Use a token with `files:read` and `files:write` from the **Files read and write** template. Your role must be editor, admin or owner. See [Create an API token](/docs/cookbook/api/create-a-token).
 - The full paths of what you'll change, from [Browse and download files](/docs/cookbook/api/browse-and-download), steps 1–2.
 - `curl` and `jq`.
 
@@ -164,7 +164,7 @@ After a disconnect, timeout or interrupted folder transfer, compare both trees b
 | `409` on rename | On an agent root, a folder with the new name exists and isn't empty | Choose another name |
 | `403` | Your role can't write, or the path isn't inside one of the workspace's roots | Check your role with `GET /api/principal`, and the path |
 | `503` | The agent behind an agent root is offline or busy | Wait for the agent to reconnect, respect `Retry-After` if present and check the affected paths before retrying |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `files:write` or `files:read` | Create a token with the **Files read and write** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `files:write` or `files:read` | Create a token with the **Files read and write** template |
 
 ## Next
 

@@ -264,7 +264,7 @@ function PublishPanel({ model, path }: { model: PublishTabModel; path: string })
         <SectionHeading headingRef={headingRef}>Your live pages</SectionHeading>
         {!model.agentStorage && (
           <p className="text-meta text-text-secondary">
-            Other members may have published this note. Before adding private content, ask an owner or admin to check Public links in Settings → Account.
+            Other members may have published this note. Before adding private content, ask an owner or admin to check published pages under Notes and public links under Files.
           </p>
         )}
         {model.notice && <ErrorBanner tone={model.notice.tone} onDismiss={model.dismissNotice}>{model.notice.text}</ErrorBanner>}

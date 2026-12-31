@@ -36,7 +36,7 @@ import { SignupIntentError } from "../services/signup-intent.service";
 import { VerificationError } from "../services/signup-verification.service";
 import { AlreadySubscribedError, AttachCheckoutError, NoSubscriptionToReactivateError, StripeConfigError, StripeScheduleLookupError, TeamMembersBlockDowngradeError } from "../services/stripe.service";
 
-import { DomainError, R2FolderSpellingError, RootInUseByBoardsError, RootInUseByIssueDatabasesError } from "../services/errors";
+import { ContextError, DomainError, R2FolderSpellingError, RootInUseByAgentContextError, RootInUseByBoardsError, RootInUseByIssueDatabasesError } from "../services/errors";
 import { BoardError } from "../services/board-errors";
 import { IssueError } from "../services/issue-errors";
 
@@ -96,9 +96,10 @@ export function mapDomainError(error: unknown): MappedError | undefined {
   if (error instanceof AgentTunnelHostnameError) {
     return { status: 400, body: { error: error.message, code: error.code } };
   }
-  if (error instanceof RootInUseByBoardsError || error instanceof RootInUseByIssueDatabasesError || error instanceof R2FolderSpellingError) {
+  if (error instanceof RootInUseByAgentContextError || error instanceof RootInUseByBoardsError || error instanceof RootInUseByIssueDatabasesError || error instanceof R2FolderSpellingError) {
     return { status: 409, body: { error: error.message, code: error.code } };
   }
+  if (error instanceof ContextError) return { status: error.statusCode, body: { error: error.message, code: error.code } };
   if (error instanceof DomainError) {
     return { status: error.statusCode, body: { error: error.message } };
   }

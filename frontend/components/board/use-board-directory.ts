@@ -116,6 +116,7 @@ export function useBoardGroupOptions(enabled: boolean) {
 
 /** A root a new board can be stored in (S1k-6d). */
 export interface BoardRootOption {
+  readMode?: "open" | "restricted";
   id: string;
   name: string;
   /** The storage provider (always `r2` today: boards live in R2). */
@@ -130,7 +131,7 @@ export function useBoardRootOptions(): { status: BoardLoadStatus; roots: BoardRo
   const { data } = query;
   const roots = useMemo(() => (data ?? [])
     .filter((root) => root.provider === "r2")
-    .map((root) => ({ id: root.id, name: root.name, provider: root.provider }))
+    .map((root) => ({ id: root.id, name: root.name, provider: root.provider, readMode: root.readMode }))
     .sort((a, b) => a.name.localeCompare(b.name)), [data]);
   const status: BoardLoadStatus = data ? "ready" : query.isError ? "error" : "loading";
   return { status, roots, retry: () => { void query.refetch(); } };

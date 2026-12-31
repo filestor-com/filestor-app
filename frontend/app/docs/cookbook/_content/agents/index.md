@@ -12,7 +12,7 @@ The agent works through the Filestor API with an API token, so these pages build
 
 ## Start here
 
-1. Create a token for the agent with the **Board agent** preset: [Create an API token](/docs/cookbook/api/create-a-token).
+1. Create a token for the agent with the **Board agent** template: [Create an API token](/docs/cookbook/api/create-a-token).
 2. Set up the agent's environment, its `Filestor-Client` name and its instructions: [Connect a coding agent](/docs/cookbook/agents/connect-a-coding-agent).
 3. Have it work its first issue: [Work an issue end to end](/docs/cookbook/agents/work-an-issue-end-to-end).
 

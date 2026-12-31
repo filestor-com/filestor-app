@@ -1,3 +1,8 @@
+import { createTeamContextRoutes } from "./routes/team-context.routes";
+import type { TeamContextService } from "./services/team-context.service";
+import type { ContextDeliveryService } from "./services/context-delivery.service";
+import { createAgentContextRoutes } from "./routes/agent-context.routes";
+import type { AgentContextService } from "./services/agent-context.service";
 import type { AuthConfig } from "@filestor/shared/contracts";
 import { PublicShareService } from "./services/shares.service";
 import { SetupInitializationService } from "./services/setup-initialization.service";
@@ -70,6 +75,10 @@ import {
 } from "./routes/publish.routes";
 import { createRootsRoutes } from "./routes/roots.routes";
 import { createFilesRoutes } from "./routes/files.routes";
+import { createAdminUserCountsRoutes } from "./routes/admin-user-counts.routes";
+import { createSupportRoutes } from "./routes/support.routes";
+import type { SupportService } from "./services/support.service";
+import { createAdminUserListRoutes } from "./routes/admin-user-list.routes";
 import { createAuditRoutes } from "./routes/audit.routes";
 import { createSearchRoutes } from "./routes/search.routes";
 import { createNotesRoutes } from "./routes/notes.routes";
@@ -129,6 +138,8 @@ import type { SearchService } from "./services/search.service";
 import type { NotesIndexService } from "./services/notes-index.service";
 import type { AgentService } from "./services/agent.service";
 import type { AgentTunnelService } from "./services/agent-tunnel.service";
+import type { AdminUserCountsService } from "./services/admin-user-counts.service";
+import type { AdminUserListService } from "./services/admin-user-list.service";
 import type { AgentReleaseService } from "./services/agent-release.service";
 import type { GroupService } from "./services/group.service";
 import type { BoardService } from "./services/board.service";
@@ -190,9 +201,15 @@ export interface AppDeps extends AuthPipelineDeps {
   r2StorageService: R2StorageService;
   searchIndexer: SearchIndexer;
   searchService: SearchService;
+  agentContext: AgentContextService;
+  teamContext: TeamContextService;
+  contextDelivery: ContextDeliveryService;
   notesIndexService: NotesIndexService;
   agentService: AgentService;
   agentTunnelService: AgentTunnelService;
+  adminUserCountsService: AdminUserCountsService;
+  supportService: SupportService;
+  adminUserListService: AdminUserListService;
   agentReleaseService: AgentReleaseService;
   groupService: GroupService;
   boardService: BoardService;
@@ -304,7 +321,7 @@ export function createApp(deps: AppDeps) {
         // session.ip_address): hand it the resolved address only.
         normalizeForwardedFor(request);
       })
-      .use(createApiTokenBoundary(apiTokenPolicy, sessionAuthCookieNames(auth), () => tokenRoutes, deps.apiTokenActionProof))
+      .use(createApiTokenBoundary(apiTokenPolicy, sessionAuthCookieNames(auth), () => tokenRoutes, deps.apiTokenActionProof, deps.contextDelivery))
       .use(cors({
         origin: corsOrigin,
         credentials: corsCredentials,
@@ -315,6 +332,7 @@ export function createApp(deps: AppDeps) {
         // /api/auth/sign-up/email. The browser sends a preflight for any
         // non-CORS-safelisted header.
         allowedHeaders: ["Content-Type", "Authorization", "X-Signup-Token",
+          ...(apiTokenPolicy.enabled ? ["Filestor-Context-Revision"] : []),
           ...(deps.apiTokenManagement ? ["X-Filestor-Token-Reauth", "X-Filestor-Google-Account"] : []),
           // J/4.2 redemption selector, only with the optional composition.
           ...(deps.apiTokenActionProof ? ["X-Filestor-Action-Proof"] : [])],
@@ -374,10 +392,15 @@ export function createApp(deps: AppDeps) {
       audit: auditService,
       authDeps,
     }))
+    .use(createAdminUserCountsRoutes(auth, deps.adminUserCountsService, auditService, authDeps))
+    .use(createSupportRoutes({ auth, service: deps.supportService, origins: corsOrigin }))
+    .use(createAdminUserListRoutes(auth, deps.adminUserListService, auditService, authDeps))
     .use(createAuditRoutes(auth, auditService, authDeps))
     .use(createSharesRoutes(auth, sharesService, fsService, auditService, authDeps, billingWriteGate))
     .use(createPublishRoutes(auth, publishService, fsService, auditService, authDeps, billingWriteGate))
     .use(createSearchRoutes(auth, searchService, searchIndexer, auditService, authDeps))
+    .use(createTeamContextRoutes(auth, deps.teamContext, auditService, authDeps))
+    .use(createAgentContextRoutes(auth, deps.agentContext, auditService, authDeps))
     .use(createNotesRoutes(auth, notesIndexService, auditService, authDeps))
     .use(createAgentsRoutes(auth, agentService, agentTunnelService, agentReleaseService, auditService, authDeps))
     .use(createAgentReleasesRoutes(auth, agentReleaseService, agentService, auditService, authDeps))

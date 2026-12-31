@@ -15,7 +15,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { CircleDot, File as FileIcon, FilePlus, FileText, HardDrive, Search, Settings as SettingsIcon, SquareKanban, Upload, X } from "lucide-react";
+import { CircleDot, File as FileIcon, FilePlus, FileText, HardDrive, Search, Settings as SettingsIcon, ShieldCheck, SquareKanban, Upload, X } from "lucide-react";
 import { isApplePlatform, isEditableTarget, isModKey, modKeyShortcut } from "@/lib/keyboard";
 import type { SnippetSegment } from "@/lib/search-snippet";
 import { Button } from "@/components/ui/button";
@@ -179,6 +179,8 @@ function optionContent(option: PaletteOption): { icon: ReactNode; title: string;
       return { icon: <Upload size={16} />, title: option.label, segments: [], detail: option.detail };
     case "vault":
       return { icon: <HardDrive size={16} />, title: option.label, segments: [], detail: option.detail };
+    case "app-admin":
+      return { icon: <ShieldCheck size={16} />, title: option.label, segments: [], detail: option.detail };
     case "settings":
       return { icon: <SettingsIcon size={16} />, title: option.label, segments: [], detail: option.detail };
   }

@@ -625,6 +625,25 @@ export class R2StorageService {
     return this.readSnapshotObject(root, this.boardObjectKey(root, key), ifNoneMatch);
   }
 
+  private contextObjectKey(root: Root, databaseId: string) {
+    if (root.provider !== "r2" || !root.r2Bucket || !BOARD_ID_RE.test(databaseId)) throw new Error("Invalid Agent Context location");
+    const key = `.filestor/agents/${databaseId}/context.sqlite.gz`;
+    return { client: this.getClient(root), key: [this.rootPrefix(root), key].filter(Boolean).join("/") };
+  }
+
+  async getContextObject(root: Root, databaseId: string, etag?: string) {
+    return this.readSnapshotObject(root, this.contextObjectKey(root, databaseId), etag);
+  }
+
+  async putContextObject(root: Root, databaseId: string, body: Uint8Array, condition: { ifMatch: string } | { ifNoneMatch: "*" }) {
+    return this.writeSnapshotObject(root, this.contextObjectKey(root, databaseId), body, condition);
+  }
+
+  async deleteContextObject(root: Root, databaseId: string) {
+    const target = this.contextObjectKey(root, databaseId);
+    await target.client.send(new DeleteObjectCommand({ Bucket: root.r2Bucket!, Key: target.key }));
+  }
+
   async getIssueDatabaseObject(root: Root, databaseId: string, ifNoneMatch?: string): Promise<BoardObjectRead> {
     return this.readSnapshotObject(root, this.issueObjectKey(root, databaseId), ifNoneMatch);
   }

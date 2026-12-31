@@ -232,7 +232,7 @@ On the board, the issue is in the **Done** column (or back in **Todo**), and the
 | `409 BOARD_ISSUE_ARCHIVED` | Someone archived the issue | Stop working on it |
 | `404 BOARD_ISSUE_NOT_FOUND` | Wrong ID: paths take the issue's `id`, not its key | Use `id` from the list |
 | `403 BOARD_FORBIDDEN` | The token's user is a viewer | See [Connect a coding agent](/docs/cookbook/agents/connect-a-coding-agent) |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` | Create a token with the **Board agent** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` | Create a token with the **Board agent** template |
 
 An issue left **In progress** by an agent that stopped halfway still shows the agent as assignee. Hand it back as in step 7, from any shell with a token, or move it in the app.
 

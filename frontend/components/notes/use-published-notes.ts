@@ -8,7 +8,7 @@ import { useLivePublishedPages, useRoots } from "@/lib/hooks";
  * page's properties row (docs/design/ui-refresh.md § 5.3): from the one
  * shared live-pages query (`useLivePublishedPages`, keyed by user,
  * organization and role, re-filtered at each expiry and refreshed by
- * publishing and unpublishing), read as the sidebar's PUBLISHED section
+ * publishing and unpublishing), read as the sidebar's published pages group
  * reads it — only once the live role is known and the volumes have
  * answered. Mounted once by the Notes page, so opening another note asks
  * for nothing more.

@@ -40,8 +40,13 @@ export function useApiTokens(owner: ApiTokenOwner) {
   }, [admissionBinding]);
   const [draftState, setDraftState] = useState<DraftState | null>(null);
   const [, updateClock] = useState(0);
-  const draft = draftState?.owner === identity ? draftState : null;
-  const queries = useApiTokenQueries(owner.userId, owner.sessionId, draft?.value.organizationId || null, AUTH_ENABLED);
+  const explicit = draftState?.owner === identity ? draftState : null;
+  const queries = useApiTokenQueries(owner.userId, owner.sessionId, explicit?.value.organizationId || null, AUTH_ENABLED);
+  const mode = queries.context.data;
+  const teamRequired = mode === "required" && !!explicit?.value.scopes.some(scope => /^(files|issues|boards):/.test(scope));
+  // Required access is derived, so removing the last covered operation restores the explicit choices.
+  const draft = teamRequired && explicit && !explicit.value.scopes.includes("context:team:read")
+    ? { ...explicit, value: { ...explicit.value, scopes: [...explicit.value.scopes, "context:team:read"] } } : explicit;
   useEffect(() => { setDraftState(null); }, [identity]);
   // Each state names its cause (docs/design/api-token-creation-simplified.md § 5):
   // the routes are absent while the operator switch is off (404), and a page
@@ -94,17 +99,23 @@ export function useApiTokens(owner: ApiTokenOwner) {
     : queries.config.isSuccess && !queries.config.data.authEnabled ? "Sign-in is turned off on this server, so tokens can't be created."
     : "Loading your workspaces and sign-in methods…";
   const selectedMember = prerequisiteReady && !!draft?.value.organizationId && organizations.some(org => org.id === draft.value.organizationId);
-  const role = selectedMember && queries.role.isSuccess && !queries.role.error && !queries.role.isFetching ? queries.role.data : null;
+  const role = selectedMember && queries.context.isSuccess && !queries.context.isFetching && queries.role.isSuccess && !queries.role.error && !queries.role.isFetching ? queries.role.data : null;
   const widerBoundaries = availableWiderBoundaries();
-  const scopes = deriveTokenScopeOptions(role, undefined, draft?.boundaries ?? []);
+  const scopes = deriveTokenScopeOptions(role, undefined, draft?.boundaries ?? [])
+    .filter(row => row.scope !== "context:team:read" || !!mode || !!explicit?.value.scopes.includes(row.scope))
+    .map(row => row.scope === "context:team:read" && !mode ? { ...row, selectable: false } : row);
   // Presets respect the role and server version through the same options (T2).
   const presets = derivePresetOptions(scopes, draft?.value.scopes ?? []);
   const validation = draft ? validateApiTokenDraft(draft.value, Date.now()) : null;
   const disallowed = !!draft?.value.scopes.some(scope => !scopes.find(row => row.scope === scope)?.selectable);
   const canPreview = !!draft && prerequisiteReady && selectedMember && role !== null && !disallowed && validation?.valid === true;
-  const preview = canPreview ? draft?.preview ?? null : null;
+  const preview = canPreview && draft?.preview && validation?.selection &&
+    JSON.stringify(draft.preview.scopes) === JSON.stringify(validation.selection.scopes) ? draft.preview : null;
   function update(change: Partial<ApiTokenDraft>) {
     if (admissionBinding.busy || admissionBinding.unknown) return;
+    if (change.organizationId !== undefined && change.organizationId !== explicit?.value.organizationId) {
+      change = { ...change, scopes: explicit?.value.scopes.filter(scope => !scope.startsWith("context:")) };
+    }
     setDraftState(previous => previous?.owner === identity ? { ...previous, value: { ...previous.value, ...change }, preview: null } : null);
   }
   function openDraft() {
@@ -133,16 +144,23 @@ export function useApiTokens(owner: ApiTokenOwner) {
         value: { ...previous.value, expiresAt: customExpiry ? expiresAt : undefined } };
     });
   }
-  /** Replaces the selection with a preset's permissions; it stays editable
-   *  (docs/design/api-token-creation-simplified.md § 6). */
+  /** A template replaces custom grants. Only the separate context opt-in survives. */
   function applyPreset(id: TokenPresetId) {
     const preset = presets.find(option => option.id === id);
-    if (!preset?.selectable) return;
-    update({ scopes: [...preset.scopes] });
+    if (!preset?.selectable || admissionBinding.busy || admissionBinding.unknown) return;
+    setDraftState(previous => {
+      if (!previous || previous.owner !== identity) return null;
+      const scopes = [...preset.scopes];
+      for (const scope of ["context:read", "context:team:read"] as const) {
+        if (previous.value.scopes.includes(scope)) scopes.push(scope);
+      }
+      return { ...previous, value: { ...previous.value, scopes }, boundaries: [], preview: null };
+    });
   }
   function toggleScope(scope: string, checked: boolean) {
     if (checked && !scopes.find(row => row.scope === scope)?.selectable) return;
-    update({ scopes: checked ? [...new Set([...(draft?.value.scopes ?? []), scope])] : draft?.value.scopes.filter(value => value !== scope) ?? [] });
+    if (scope === "context:team:read" && teamRequired) return;
+    update({ scopes: checked ? [...new Set([...(explicit?.value.scopes ?? []), scope])] : explicit?.value.scopes.filter(value => value !== scope) ?? [] });
   }
   function reviewDraft() {
     if (!draft || !prerequisiteReady || !selectedMember || role === null || disallowed) return;
@@ -163,6 +181,10 @@ export function useApiTokens(owner: ApiTokenOwner) {
     } catch (error) {
       if (current()) {
         admissionBinding.unknown = !(error instanceof ApiError && error.status >= 400 && error.status < 500);
+        if (error instanceof ApiError && error.status === 403) {
+          setDraftState(previous => previous ? { ...previous, preview: null } : null);
+          void queries.context.refetch();
+        }
         admissionBinding.message = admissionBinding.unknown ? unknownAdmission : tokenActionError(error);
       }
     } finally { if (current()) { admissionBinding.busy = false; renderAdmission(value => value + 1); } }
@@ -178,15 +200,15 @@ export function useApiTokens(owner: ApiTokenOwner) {
   const showMetadata = queries.metadata.data !== undefined;
   return { availability, appOrigin, previewBlockedReason, rows: presentedRows, updatedAt: queries.metadata.dataUpdatedAt, organizations, workspaceName, showMetadata,
     staleMetadata: showMetadata && availability !== "ready", linkedAccountState,
-    draft, scopes, presets, widerBoundaries, role, preview, validation, canPreview, prerequisiteReady, disallowed,
+    draft, teamRequired, scopes, presets, widerBoundaries, role, preview, validation, canPreview, prerequisiteReady, disallowed,
     previewIncludesAccount: !!preview?.scopes.some((scope: ApiTokenScope) => boundaryOf(scope) === "account"),
     unmetPartners: unmetScopePartners(draft?.value.scopes ?? []),
     prerequisiteError: !!queries.organizations.error || !!queries.config.error || !!queries.accounts.error,
-    roleError: !!queries.role.error, rolePending: !!draft?.value.organizationId && queries.role.isFetching,
+    roleError: !!queries.role.error || !!queries.context.error, rolePending: !!draft?.value.organizationId && (queries.role.isFetching || queries.context.isFetching),
     hasMore: !!queries.metadata.hasNextPage, loadingMore: queries.metadata.isFetchingNextPage, refreshing: queries.metadata.isFetching,
     admissionStatus,
     rowActions, startVerification, checkAdmission: enterTokenReview, openDraft, closeDraft, update, setCustomExpiry, applyPreset, toggleScope, toggleBoundary, reviewDraft,
     refresh,
-    retryRole: () => { void queries.role.refetch(); }, loadMore: () => { if (!queries.metadata.isFetching) void queries.metadata.fetchNextPage(); } };
+    retryRole: () => { void queries.context.refetch(); void queries.role.refetch(); }, loadMore: () => { if (!queries.metadata.isFetching) void queries.metadata.fetchNextPage(); } };
 }
 export type ApiTokensViewModel = ReturnType<typeof useApiTokens>;

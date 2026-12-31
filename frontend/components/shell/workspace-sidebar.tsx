@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import { BookOpen, House, UserPlus } from "lucide-react";
 import { isEditableTarget } from "@/lib/keyboard";
 import { HOME_PATH } from "@/lib/landing";
+import { SidebarAgents } from "./sidebar-agents";
 import { SidebarBoard } from "./sidebar-board";
 import { SidebarIssues } from "./sidebar-issues";
 import { SidebarFiles } from "./sidebar-files";
 import { SidebarNotes } from "./sidebar-notes";
-import { SidebarPublished } from "./sidebar-published";
 import { useWorkspaceSidebar } from "./use-workspace-sidebar";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 import { INVITE_MEMBERS_SETTINGS_PATH } from "@/lib/settings-sections";
@@ -36,7 +36,7 @@ const itemClasses = cx(
 /**
  * The workspace sidebar (docs/design/ui-refresh.md § 4.2), `nav
  * "Workspace"`: the workspace switcher, Home, Docs, the NOTES, FILES,
- * ISSUES, BOARD and PUBLISHED sections, and in the footer Invite members (managers).
+ * ISSUES, BOARDS and AGENTS sections, and in the footer Invite members (managers).
  * Every in-app destination is a client-side link here; the account menu is
  * in the shell's top bar and holds the Settings sections
  * (docs/design/account-menu-navigation.md); the sidebar has no Settings link
@@ -97,7 +97,7 @@ export function WorkspaceSidebar({ workspaceName, onSearch, onNavigate, headerAc
         <SidebarFiles key={identityKey} onNavigate={onNavigate} />
         <SidebarIssues key={`issues:${identityKey}`} onNavigate={onNavigate} />
         <SidebarBoard key={`board:${identityKey}`} onNavigate={onNavigate} />
-        <SidebarPublished key={`published:${identityKey}`} onNavigate={onNavigate} />
+        <SidebarAgents key={`agents:${identityKey}`} onNavigate={onNavigate} />
       </div>
 
       {canInviteMembers && (

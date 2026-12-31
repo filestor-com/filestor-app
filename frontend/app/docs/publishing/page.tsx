@@ -22,12 +22,12 @@ export default function PublishingGuide() {
         <li>Choose when the link expires (<UiPath>Never</UiPath> by default), then choose <UiPath>Publish</UiPath>.</li>
         <li>
           Copy the secret link now. It appears only once. You can copy the pretty URL
-          from this tab or later from Published pages in{" "}
-          <InlineLink href="/settings/publishing">Settings → Publishing</InlineLink>.
+          from this tab or later from{" "}
+          <InlineLink href="/notes/published-pages">Notes → published pages</InlineLink>.
         </li>
         <li>
-          Find your pages under <UiPath>Your live pages</UiPath> in the dialog or{" "}
-          <UiPath>Published</UiPath> in the sidebar. The <UiPath>Published</UiPath> badge
+          Find your pages under <UiPath>Your live pages</UiPath> in the dialog or expand{" "}
+          <UiPath>Notes → published pages</UiPath> in the sidebar. The <UiPath>Published</UiPath> badge
           on a note also reflects your own pages.
         </li>
       </GuideList>
@@ -47,8 +47,9 @@ export default function PublishingGuide() {
       <P>
         Other members may have published this note, even if your list is empty. Edits
         and replacement files at the same path can appear on their pages too. Before
-        adding private content, ask a workspace owner or admin to check Public links in{" "}
-        <InlineLink href="/settings/account#public-links">Settings → Account</InlineLink>{" "}
+        adding private content, ask a workspace owner or admin to check both{" "}
+        <InlineLink href="/notes/published-pages">Notes → published pages</InlineLink> and{" "}
+        <InlineLink href="/explorer/public-links">Files → public links</InlineLink>{" "}
         and revoke every affected page and share link. You can also start a separate
         private note with its own files.
       </P>
@@ -71,10 +72,23 @@ export default function PublishingGuide() {
         <li>Use <InlineLink href="/docs/custom-domains">Custom domains</InlineLink> for the DNS setup path.</li>
       </GuideList>
 
+      <H2 id="published-pages">Manage published pages</H2>
+      <P>
+        Open <InlineLink href="/notes/published-pages">Notes → published pages</InlineLink>.
+        Use the arrow beside <UiPath>published pages</UiPath> to show or hide note shortcuts.
+        Under <UiPath>Your pages</UiPath>, check the view count, copy a public address or
+        open the page. Owners and admins can also review other and former members’ pages
+        and choose <UiPath>Revoke</UiPath> to take one down.
+      </P>
+      <P>
+        If billing lapses, the list still lets you revoke your pages. Find the note by
+        its path, choose <UiPath>Revoke</UiPath> and confirm.
+      </P>
+
       <H2 id="unpublish">Unpublish</H2>
       <P>
-        Choose Unpublish for one page in the Publish to web tab or in Published pages
-        in Settings → Publishing. Expiry or unpublishing stops new requests to both
+        Choose <UiPath>Unpublish</UiPath> for one page in the Publish to web tab or under{" "}
+        <UiPath>Your pages</UiPath> and confirm. Expiry or unpublishing stops new requests to both
         URLs and the attachment endpoint for that page. Other pages and share links can
         remain live. Copies already downloaded can persist, and temporary storage URLs
         can work until they expire. The original note stays in place.

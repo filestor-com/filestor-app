@@ -44,7 +44,7 @@ A new issue goes to the end of its state's column.
 
 ## Before you start
 
-- A token with `boards:read` and `boards:write`: the **Board agent** preset. Your role must be **editor**, admin or owner. Give the job its own token, stored as a CI secret. See [Create an API token](/docs/cookbook/api/create-a-token).
+- A token with `boards:read` and `boards:write`: the **Board agent** template. Your role must be **editor**, admin or owner. Give the job its own token, stored as a CI secret. See [Create an API token](/docs/cookbook/api/create-a-token).
 - The board's ID: [Create a board](/docs/cookbook/api/create-a-board), step 3.
 - To assign the issue, the assignee's member ID (step 1).
 - `curl` 7.76 or later, `jq`, and `uuidgen` from util-linux (on macOS, see step 1).
@@ -258,7 +258,7 @@ One item has your title, and `lastWork` is the job's label (or `unknown` without
 | `422` with `"type": "validation"` | A field is missing or has the wrong type, such as no `title`, or `priority` as a string | Fix the body |
 | `400 BOARD_INVALID_QUERY` | A search value is wrong, such as `q` longer than 256 characters or an unknown `state` | Fix the query |
 | `401 INVALID_API_TOKEN` | The token is wrong, expired or revoked | Check the CI secret; see [Create an API token](/docs/cookbook/api/create-a-token) |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` (or `boards:read` to search) | Create a token with the **Board agent** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` (or `boards:read` to search) | Create a token with the **Board agent** template |
 | `403 BOARD_FORBIDDEN` | Your role is viewer, so you can't write to boards or list assignees | Ask an admin for the editor role |
 | `404 BOARD_NOT_FOUND`, `404 BOARD_ISSUE_NOT_FOUND` | The board or issue ID is wrong, or you can't read it | Check `BOARD_ID`; search again |
 | `409 BOARD_ARCHIVED`, `409 BOARD_ISSUE_ARCHIVED` | The board or the issue is archived | Restore it, or let the job file a new issue |

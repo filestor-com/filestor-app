@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { canOpenAppAdmin } from "@/lib/app-admin";
 import { signOutUser, useAppSession } from "@/lib/auth-client";
 import type { SettingsSection } from "@/lib/settings-sections";
 import { useSettingsSections } from "@/components/settings/use-settings-sections";
@@ -14,6 +15,7 @@ export interface AccountMenuModel {
   /** The Settings sections this person may use, in navigation order: the
    *  same permission-filtered list as the Settings navigation
    *  (docs/design/account-menu-navigation.md). */
+  readonly showAppAdmin: boolean;
   readonly sections: readonly SettingsSection[];
   /** True from Log out until the page leaves; Log out is refused meanwhile. */
   readonly signingOut: boolean;
@@ -33,7 +35,8 @@ export interface AccountMenuModel {
  * out while the first is in flight is ignored.
  */
 export function useAccountMenu(): AccountMenuModel {
-  const { data: session } = useAppSession();
+  const appSession = useAppSession();
+  const { data: session } = appSession;
   const { sections } = useSettingsSections();
   const user = session?.user as { name?: string | null; username?: string | null; email?: string | null } | undefined;
   const [signingOut, setSigningOut] = useState(false);
@@ -61,8 +64,8 @@ export function useAccountMenu(): AccountMenuModel {
     }
   }, []);
 
-  if (!user) return { displayName: null, email: null, sections: [], signingOut, logOutError, logOut };
+  if (!user) return { displayName: null, email: null, sections: [], showAppAdmin: false, signingOut, logOutError, logOut };
   const displayName = user.name || user.username || user.email || "Account";
   const email = user.email && user.email !== displayName ? user.email : null;
-  return { displayName, email, sections, signingOut, logOutError, logOut };
+  return { displayName, email, sections, showAppAdmin: canOpenAppAdmin(appSession), signingOut, logOutError, logOut };
 }

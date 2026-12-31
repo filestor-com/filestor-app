@@ -266,6 +266,19 @@ export type StorageAgent = {
 /** A 503 for a lost in-flight request. The write outcome is unknown. */
 export const AGENT_DISCONNECTED = "AGENT_DISCONNECTED";
 
+export const ADMIN_USER_FILTERS = ["total", "withWorkspace", "withoutWorkspace"] as const;
+export type AdminUserFilter = typeof ADMIN_USER_FILTERS[number];
+export type AdminUserPage = {
+  users: { name: string; email: string; workspaceCount: number }[];
+  hasMore: boolean;
+};
+
+export type AdminUserCounts = {
+  total: number;
+  withWorkspace: number;
+  withoutWorkspace: number;
+};
+
 /** `GET`/`POST /api/agent-releases`: one release of the platform's signed
  *  agent catalog. */
 export type AgentRelease = {
@@ -353,3 +366,53 @@ export type PublishPageContent = {
   expiresAt: string | null;
   template: PublishTemplate;
 };
+
+export const CONTEXT_TYPES = ["notes", "files", "issues", "boards"] as const;
+export type ContextType = typeof CONTEXT_TYPES[number];
+export const CONTEXT_MAX_PRIORITY = 2_147_483_647;
+export const CONTEXT_MAX_LENGTH = 500;
+
+export interface ContextOwner {
+  userId: string;
+  organizationId: string;
+}
+
+export interface ContextInstruction {
+  type: ContextType;
+  priority: number;
+  instruction: string;
+}
+
+export interface ContextEntry extends ContextInstruction {
+  id: string;
+  revision: string;
+}
+
+export interface ContextStorage extends ContextOwner {
+  storage: { databaseId: string; rootId: string } | null;
+  canManage: boolean;
+}
+export interface ContextList extends ContextOwner {
+  attached: boolean;
+  items: ContextEntry[];
+}
+export * from "./support";
+
+export type TeamContextMode = "optional" | "required";
+export interface TeamContextExpected extends ContextOwner { databaseId: string | null }
+export interface TeamContextEntry extends ContextEntry { updatedAt: string; updatedBy: string | null }
+export interface TeamContextList {
+  organizationId: string;
+  attached: boolean;
+  databaseId: string | null;
+  items: TeamContextEntry[];
+}
+export interface TeamContextStorage extends ContextStorage {
+  policy: { mode: TeamContextMode; policyRevision: string; suspended: boolean } | null;
+}
+export type ContextSource = "team" | "personal";
+export const CONTEXT_LIST_BYTES = 32_256;
+export function contextBytes(items: ContextInstruction[], source: ContextSource) {
+  return new TextEncoder().encode(JSON.stringify(items.map(({ type, priority, instruction }) =>
+    ({ source, type, priority, instruction })))).length;
+}

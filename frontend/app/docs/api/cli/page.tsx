@@ -9,6 +9,7 @@ export const metadata = {
 const CLI_ENVIRONMENT: [name: string, value: string, meaning: string][] = [
   ["FILESTOR_BASE_URL", API_BASE_URL, "Required. The API's https address, without /api."],
   ["FILESTOR_API_TOKEN", "fst_pat_v1_…", "Your API token. Operations that need a token stop with API_TOKEN_REQUIRED (exit 3) before any request when it's missing, and with TOKEN_PROVIDER_FAILED (exit 2) when it isn't in the token format."],
+  ["FILESTOR_CONTEXT_REVISION", "Revision returned by the CLI", "Optional. Set it for the current task after reviewing the private instructions."],
   ["FILESTOR_CLIENT_LABEL", "my-sync/1.4.0", "Optional. The Filestor-Client label sent with the token, as name[/version]. The default is filestor-cli."],
 ];
 
@@ -98,7 +99,7 @@ const exitCodes: [string, string][] = [
   ["5", "The API refused the request or answered unexpectedly."],
   ["6", "Network failure, timeout or interruption."],
   ["7", "Partial failure: some items of a bulk delete didn't succeed."],
-  ["8", "A person has to finish this in a browser."],
+  ["8", "Review agent instructions or finish a step in the browser."],
 ];
 
 function Ticks({ text }: { text: string }) {
@@ -377,6 +378,15 @@ filestor operations check boardComments.create`}</Pre>
         settings select, <Code>apiToken</Code> whenever a token is set.
       </P>
       <Pre>{`{"version":1,"operationId":"system.health","mode":"none","result":{"kind":"data","status":200,"data":{"status":"ok"},"headers":{}},"outcome":null,"partialFailure":null,"projection":{"omitted":[]},"capture":null}`}</Pre>
+      <P>
+        With <InlineLink href="/docs/agents/your-context">Your Context</InlineLink> or{" "}
+        <InlineLink href="/docs/agents/team-context">Team Context</InlineLink> enabled, a CLI that supports
+        agent instructions can pause with exit 8 and <Code>AGENT_CONTEXT_REQUIRED</Code> on standard output.
+        The operation has not run. Review the private <Code>items</Code> in order and adjust the request if needed.
+        Set <Code>FILESTOR_CONTEXT_REVISION</Code> to the returned <Code>revision</Code> for the next command.
+        Follow team guidance before personal preferences. Discard prior guidance on an empty challenge.
+        Review again if the instructions change. Stop if the client cannot display the instructions.
+      </P>
       <P>
         A failure prints nothing on standard output and one JSON error envelope on standard error. Every error, from any command,
         has <Code>version</Code> 1 and these members in <Code>error</Code>: first <Code>code</Code>, <Code>exitCode</Code> and{" "}

@@ -31,6 +31,7 @@ import {
 import { useTreeNavigation } from "./use-tree-navigation";
 import { useNotesVaults } from "./use-notes-section";
 import { ContextMenu, MenuItem, useContextMenu } from "@/components/ui/menu";
+import { SidebarSharingGroup } from "./sidebar-sharing";
 import { SidebarHeading, TreeMarker, DriveLabel, indent, rowClasses, rowState } from "./sidebar-rows";
 
 interface TreeContextValue {
@@ -93,6 +94,7 @@ export function SidebarFiles({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <section aria-labelledby={headingId} className="mt-4">
       <SidebarHeading id={headingId} section="Files" onNavigate={onNavigate} />
+      <SidebarSharingGroup section="Files" onNavigate={onNavigate} />
       {transferFailures.length > 0 && !onExplorer && (
         // Explorer shows a drop's failures above its folder; elsewhere the
         // sidebar the drop was made on says so.

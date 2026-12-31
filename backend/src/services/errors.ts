@@ -12,6 +12,11 @@ export class DomainError extends Error {
 }
 
 /** Caller lacks the role/ACL grant for the attempted operation. */
+export class ContextError extends DomainError {
+  constructor(readonly code: "CONTEXT_TOO_LARGE" | "TEAM_CONTEXT_SUSPENDED" | "TEAM_CONTEXT_SCOPE_REQUIRED",
+    message: string, status: number) { super(message, status); }
+}
+
 export class ForbiddenError extends DomainError {
   constructor(message = "Forbidden") {
     super(message, 403);
@@ -31,6 +36,13 @@ export class RootInUseByBoardsError extends DomainError {
   readonly code = "ROOT_IN_USE_BY_BOARDS";
   constructor(message = "Boards store their data in this root. Move or remove them before removing the root.") {
     super(message, 409);
+  }
+}
+
+export class RootInUseByAgentContextError extends DomainError {
+  readonly code = "ROOT_IN_USE_BY_AGENT_CONTEXT";
+  constructor() {
+    super("Detach Agent Context before removing this storage.", 409);
   }
 }
 

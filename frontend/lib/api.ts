@@ -4,8 +4,9 @@ import type { BoardIssuePullRequestList, BoardPullRequestHideResult, GitHubAccou
 import type { NoteCopyPreview, NoteCopyPreviewRequest, NoteCopyRequest, NoteCopyResult } from "@filestor/shared/board-note-copy";
 import type { AgentInstallerRelease } from "@filestor/shared/agent-installers";
 export type { AgentInstallerRelease } from "@filestor/shared/agent-installers";
-import type { AuditEvent, OrganizationSummary, StorageRoot, ShareSummary, PublishedPage, PublishedPageCreated, PublishTemplate, PublishProfileResponse, PublishOwnPages, PublishPageContent, Group, GroupCreated, GroupMember, GroupAcl, AuthConfig, StorageAgent, AgentRelease, CreateRootBody } from "@filestor/shared/contracts";
-export type { AuditEvent, OrganizationSummary, StorageRoot, ShareSummary, PublishedPage, PublishedPageCreated, PublishTemplate, PublishProfileResponse, PublishOwnPages, PublishPageContent, Group, GroupCreated, GroupMember, GroupAcl, AuthConfig, StorageAgent, AgentRelease, CreateRootBody } from "@filestor/shared/contracts";
+import type { SupportFilter, SupportLookup, SupportPage, SupportReceipt, SupportScope, SupportStatus, SupportTicket } from "@filestor/shared/contracts";
+import type { AuditEvent, OrganizationSummary, StorageRoot, ShareSummary, PublishedPage, PublishedPageCreated, PublishTemplate, PublishProfileResponse, PublishOwnPages, PublishPageContent, Group, GroupCreated, GroupMember, GroupAcl, AuthConfig, StorageAgent, AdminUserCounts, AdminUserFilter, AdminUserPage, AgentRelease, CreateRootBody } from "@filestor/shared/contracts";
+export type { AuditEvent, OrganizationSummary, StorageRoot, ShareSummary, PublishedPage, PublishedPageCreated, PublishTemplate, PublishProfileResponse, PublishOwnPages, PublishPageContent, Group, GroupCreated, GroupMember, GroupAcl, AuthConfig, StorageAgent, AdminUserCounts, AdminUserFilter, AdminUserPage, AgentRelease, CreateRootBody } from "@filestor/shared/contracts";
 import type { StripeSubscriptionResponse } from "@filestor/shared/contracts";
 import type { BillingPlanInput, BillingPlanChangeResult, CancelSubscriptionResult, ReactivateSubscriptionResult, CancelDowngradeResult } from "@filestor/shared/billing-mutations";
 import { authClient } from "./auth-client";
@@ -15,6 +16,8 @@ import type { NotesGraphResponse } from "./notes/types";
 import { PASSWORD_RESET_RECOVERY_PATH, type PasswordResetRecoveryRequest, type PasswordResetRecoveryResponse } from "@filestor/shared/password-reset-recovery";
 import { INVITATION_ACCEPT_PATH, type InvitationAcceptRequest, type InvitationAcceptResponse } from "@filestor/shared/invitation-acceptance";
 import type {
+  ContextEntry, ContextInstruction, ContextList, ContextOwner, ContextStorage,
+  TeamContextExpected, TeamContextList, TeamContextEntry, TeamContextMode, TeamContextStorage,
   CreateEntryRequest,
   DirectoryPage,
   FileEntry,
@@ -353,7 +356,91 @@ function issueWrite(method: string, input: unknown, key: string) {
   return { method, body: JSON.stringify(input), headers: { "Idempotency-Key": key } };
 }
 
+function supportPath(scope: SupportScope | null, suffix = "", params: Record<string, string> = {}) {
+  const query = new URLSearchParams(params);
+  if (scope) {
+    query.set("userId", scope.userId);
+    query.set("staff", String(scope.staff));
+  }
+  return "/api/support/tickets" + suffix + (query.size ? "?" + query : "");
+}
+
 export const api = {
+  support: {
+    list: (scope: SupportScope, filter: SupportFilter, search: string, page: number, signal: AbortSignal) =>
+      fetchJson<SupportPage>(supportPath(scope, "", { filter, search, page: String(page) }), { signal, cache: "no-store" }),
+    read: (scope: SupportScope, number: number, signal: AbortSignal) =>
+      fetchJson<SupportTicket>(supportPath(scope, "/" + number), { signal, cache: "no-store" }),
+    lookup: (access: SupportLookup, signal: AbortSignal) =>
+      fetchJson<SupportTicket>("/api/support/lookup", { method: "POST", body: JSON.stringify(access), signal }),
+    create: (scope: SupportScope | null, body: FormData, signal: AbortSignal) =>
+      fetchJson<SupportReceipt>(supportPath(scope), { method: "POST", body, signal }),
+    edit: (scope: SupportScope, number: number, body: FormData, signal: AbortSignal) =>
+      fetchApi(supportPath(scope, "/" + number), { method: "PATCH", body, signal }),
+    reply: (scope: SupportScope, number: number, body: FormData, signal: AbortSignal) =>
+      fetchApi(supportPath(scope, "/" + number + "/comments"), { method: "POST", body, signal }),
+    status: (scope: SupportScope, number: number, status: SupportStatus, signal: AbortSignal) =>
+      fetchApi(supportPath(scope, "/" + number + "/status"), { method: "PATCH", body: JSON.stringify({ status }), signal }),
+    download: async (scope: SupportScope | null, number: number, id: string, access: SupportLookup | null, signal: AbortSignal) => {
+      const body = access ? { guest: { email: access.email, token: access.token } } : {};
+      const response = await fetchApi(supportPath(scope, "/" + number + "/files/" + encodeURIComponent(id)), {
+        method: "POST", body: JSON.stringify(body), signal,
+      });
+      return response.blob();
+    },
+  },
+  agentContext: {
+    storage: (signal: AbortSignal) => fetchJson<ContextStorage>("/api/agent-context/storage", { signal, cache: "no-store" }),
+    attach: async (expected: ContextOwner, rootId: string) => {
+      await fetchApi("/api/agent-context/storage", { method: "POST", body: JSON.stringify({ expected, rootId }) });
+    },
+    detach: async (expected: ContextOwner, databaseId: string) => {
+      await fetchApi(`/api/agent-context/storage/${encodeURIComponent(databaseId)}`, {
+        method: "DELETE", body: JSON.stringify({ expected }),
+      });
+    },
+    list: (signal: AbortSignal) => fetchJson<ContextList>("/api/agent-context", { signal, cache: "no-store" }),
+    create: (expected: ContextOwner, entry: ContextInstruction) => fetchJson<ContextEntry>("/api/agent-context", {
+      method: "POST", body: JSON.stringify({ expected, entry }),
+    }),
+    replace: (expected: ContextOwner, { id, revision }: ContextEntry, entry: ContextInstruction) =>
+      fetchJson<ContextEntry>(`/api/agent-context/${encodeURIComponent(id)}`, {
+        method: "PUT", body: JSON.stringify({ expected, revision, entry }),
+      }),
+    remove: async (expected: ContextOwner, { id, revision }: ContextEntry) => {
+      await fetchApi(`/api/agent-context/${encodeURIComponent(id)}`, {
+        method: "DELETE", body: JSON.stringify({ expected, revision }),
+      });
+    },
+    team: {
+      storage: (signal: AbortSignal) => fetchJson<TeamContextStorage>("/api/agent-context/team/storage", { signal, cache: "no-store" }),
+      attach: async (expected: TeamContextExpected, rootId: string) => {
+        await fetchApi("/api/agent-context/team/storage", { method: "POST", body: JSON.stringify({ expected, rootId }) });
+      },
+      detach: async (expected: TeamContextExpected, databaseId: string) => {
+        await fetchApi(`/api/agent-context/team/storage/${encodeURIComponent(databaseId)}`, {
+          method: "DELETE", body: JSON.stringify({ expected }),
+        });
+      },
+      list: (signal: AbortSignal) => fetchJson<TeamContextList>("/api/agent-context/team", { signal, cache: "no-store" }),
+      create: (expected: TeamContextExpected, entry: ContextInstruction) => fetchJson<TeamContextEntry>("/api/agent-context/team", {
+        method: "POST", body: JSON.stringify({ expected, entry }),
+      }),
+      replace: (expected: TeamContextExpected, { id, revision }: ContextEntry, entry: ContextInstruction) =>
+        fetchJson<TeamContextEntry>(`/api/agent-context/team/${encodeURIComponent(id)}`, {
+          method: "PUT", body: JSON.stringify({ expected, revision, entry }),
+        }),
+      remove: async (expected: TeamContextExpected, { id, revision }: ContextEntry) => {
+        await fetchApi(`/api/agent-context/team/${encodeURIComponent(id)}`, {
+          method: "DELETE", body: JSON.stringify({ expected, revision }),
+        });
+      },
+      policy: (expected: TeamContextExpected, policyRevision: string, mode: TeamContextMode) =>
+        fetchJson<TeamContextStorage>("/api/agent-context/team/policy", {
+          method: "PUT", body: JSON.stringify({ expected, policyRevision, mode }),
+        }),
+    },
+  },
   issues: {
     links: (board: string, id: string, signal?: AbortSignal) =>
       fetchJson<TicketLinks>(boardPath(board, "/issues/" + encodeURIComponent(id) + "/linked-tickets"), { signal }),
@@ -625,6 +712,13 @@ export const api = {
         return { id: row.id, name: row.name };
       });
     }, signal),
+    contextMode: (organizationId: string, signal?: AbortSignal): Promise<TeamContextMode | null> => {
+      if (!identifier(organizationId)) return Promise.reject(tokenReadError(400, "API_TOKEN_INVALID_INPUT"));
+      return tokenRead(`/api/account/api-token-context?${new URLSearchParams({ organizationId })}`, value => {
+        if (!record(value) || !(value.mode === null || value.mode === "optional" || value.mode === "required")) throw tokenReadError();
+        return value.mode;
+      }, signal);
+    },
     role: (organizationId: string, signal?: AbortSignal): Promise<OrganizationRole> => {
       if (!identifier(organizationId)) return Promise.reject(tokenReadError(400, "API_TOKEN_INVALID_INPUT"));
       return tokenRead(`/api/auth/organization/get-active-member-role?${new URLSearchParams({ organizationId })}`, value => {
@@ -1029,6 +1123,12 @@ export const api = {
         method: "DELETE",
         body: JSON.stringify({ rootId, path }),
       }),
+  },
+  admin: {
+    listUsers: (filter: AdminUserFilter, page: number, signal: AbortSignal) =>
+      fetchJson<AdminUserPage>(`/api/admin/users?filter=${filter}&page=${page}`, { signal, cache: "no-store" }),
+    userCounts: (signal: AbortSignal) =>
+      fetchJson<AdminUserCounts>("/api/admin/user-counts", { signal, cache: "no-store" }),
   },
   agentReleases: {
     list: () =>

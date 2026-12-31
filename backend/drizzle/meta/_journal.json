@@ -673,6 +673,41 @@
       "when": 1792243200000,
       "tag": "0095_subscription_seats",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "6",
+      "when": 1792329600000,
+      "tag": "0096_agent_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "6",
+      "when": 1792416000000,
+      "tag": "0097_agent_context_storage",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "6",
+      "when": 1792502400000,
+      "tag": "0098_support_tickets",
+      "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "6",
+      "when": 1792588800000,
+      "tag": "0099_support_staff_author",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "6",
+      "when": 1792675200000,
+      "tag": "0100_team_context",
+      "breakpoints": true
     }
   ]
 }

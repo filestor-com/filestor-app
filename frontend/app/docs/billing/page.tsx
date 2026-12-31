@@ -45,8 +45,10 @@ export default function BillingGuide() {
       <P>
         For passwords and two-factor authentication, open the{" "}
         <InlineLink href="/docs/settings/account#account">Account guide</InlineLink>.
-        It also covers <span id="tokens"><InlineLink href="/docs/settings/account#tokens">API tokens and requests</InlineLink></span>
-        {" "}and <span id="public-links"><InlineLink href="/docs/settings/account#public-links">public links</InlineLink></span>.
+        See also <span id="tokens"><InlineLink href="/docs/settings/api-tokens">API tokens and requests</InlineLink></span>
+        {" "}for agent access. Even if billing lapses, you can revoke{" "}
+        <InlineLink href="/docs/sharing#public-links">public links</InlineLink> and{" "}
+        <InlineLink href="/docs/publishing#published-pages">published pages</InlineLink>.
       </P>
     </DocsArticle>
   );

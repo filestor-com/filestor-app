@@ -8,7 +8,7 @@ export default function AccountGuide() {
   return (
     <DocsArticle
       title="Account"
-      description="Check your profile, manage sign-in, review your API tokens and remove public links."
+      description="Check your profile and manage sign-in."
     >
       <H2 id="account">Account security</H2>
       <P>
@@ -36,26 +36,9 @@ export default function AccountGuide() {
         This invalidates the previous set.
       </P>
 
-      <H2 id="tokens">API tokens and requests</H2>
       <P>
-        Under <InlineLink href="/settings/account#api-tokens">API tokens</InlineLink>, check
-        the workspace, permissions, expiry and last recorded use for each token. Signing out
-        leaves your tokens active. See{" "}
-        <InlineLink href="/docs/cookbook/api/manage-tokens">Manage tokens</InlineLink> to revoke one.
-      </P>
-      <P>
-        <UiPath>Token action requests</UiPath> lists requests across workspaces. Check the
-        workspace and token before you{" "}
-        <InlineLink href="/docs/cookbook/api/handle-approval-requests">review a request</InlineLink>.
-        Deny requests you didn&apos;t initiate.
-      </P>
-
-      <H2 id="public-links">Revoke a public link</H2>
-      <P>
-        In <InlineLink href="/settings/account#public-links">Public links</InlineLink>, find
-        an active share link or published page in the current workspace. Owners and admins
-        can also see links from other and former members. Choose <UiPath>Revoke</UiPath>{" "}
-        and confirm. The link stops working immediately and can&apos;t be restored.
+        <span id="tokens">For access by agents and scripts, see the{" "}
+          <InlineLink href="/docs/settings/api-tokens">API Tokens guide</InlineLink>.</span>
       </P>
     </DocsArticle>
   );

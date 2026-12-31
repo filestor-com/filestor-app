@@ -1,3 +1,4 @@
+import { teamContext } from "../agent-context-schema";
 import { and, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "../schema";
@@ -28,11 +29,13 @@ export class DrizzleApiTokenIssuanceRepository extends DrizzleAuthProvenanceRepo
       user: { id: user.id, banned: user.banned, banExpires: user.banExpires, mfaRequired: user.twoFactorEnabled,
         role: user.role, appRole: user.appRole, emailVerified: user.emailVerified },
       member: { id: member.id, userId: member.userId, organizationId: member.organizationId, role: member.role },
-      organization: { id: organization.id, stripeCustomerId: organization.stripeCustomerId, subscriptionStatus: organization.subscriptionStatus },
+      context: { databaseId: teamContext.databaseId, mode: teamContext.mode, policyRevision: teamContext.policyRevision },
+      organization: { metadata: organization.metadata, id: organization.id, stripeCustomerId: organization.stripeCustomerId, subscriptionStatus: organization.subscriptionStatus },
       session: { id: session.id, userId: session.userId, token: session.token, createdAt: session.createdAt, expiresAt: session.expiresAt,
         impersonatedBy: session.impersonatedBy, activeOrganizationId: session.activeOrganizationId },
     }).from(user).innerJoin(member, and(eq(member.userId, user.id), eq(member.id, binding.memberId), eq(member.organizationId, binding.organizationId)))
       .innerJoin(organization, eq(organization.id, member.organizationId))
+      .leftJoin(teamContext, eq(teamContext.organizationId, organization.id))
       .innerJoin(session, and(eq(session.userId, user.id), eq(session.id, binding.finalSessionId)))
       .where(eq(user.id, binding.userId)).limit(1);
     return facts ?? null;

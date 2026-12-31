@@ -42,7 +42,7 @@ export default function IssuesBoardGuide() {
       </P>
       <GuideSteps>
         <li>
-          Open <InlineLink href="/board">Board</InlineLink>, choose the paired board, then
+          Open <InlineLink href="/board">Boards</InlineLink>, choose the paired board, then
           open the board issue. If the work is new,{" "}
           <InlineLink href="/docs/board#issues">create a board issue</InlineLink> first.
         </li>

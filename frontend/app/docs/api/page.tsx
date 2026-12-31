@@ -30,7 +30,7 @@ const errors: [string, string, string][] = [
   ["409", "BOARD_KEY_TAKEN", "The workspace already uses or reserves that key."],
   ["409", "IDEMPOTENCY_KEY_REUSED", "The idempotency key was used for a different request."],
   ["410", "BOARD_GITHUB_IMPORT_REMOVED", "Importing GitHub issues was removed. Link pull requests with `mode: \"pull_requests\"` instead."],
-  ["422", "(validation)", "The request doesn't fit the endpoint's schema: `{ \"type\": \"validation\", \"on\": \"query\", \"found\": … }`. Boards, files, storage, sharing, groups, agents and platform endpoints, and the plan and ownership-transfer endpoints, check the request this way first."],
+  ["422", "(validation)", "The request doesn't fit the endpoint's schema: `{ \"type\": \"validation\", \"on\": \"query\", \"found\": … }`. Boards, files, storage, sharing, group, and agent endpoints, and the plan and ownership-transfer endpoints, check the request this way first."],
   ["413, 415", "BOARD_IMAGE_TOO_LARGE, BOARD_IMAGE_UNSUPPORTED", "An image upload is over 10 MiB or 16 megapixels, or isn't a PNG, JPEG or WebP image."],
   ["429", "API_TOKEN_RATE_LIMITED, BOARD_IMAGE_BUSY, …", "Too many requests of this kind. Wait for `Retry-After` seconds."],
   ["503", "AUTH_CHECK_UNAVAILABLE, BILLING_CHECK_UNAVAILABLE", "A check couldn't run. Retry with backoff."],
@@ -67,8 +67,11 @@ export default function ApiOverview() {
 
       <H2 id="create-token">Create a token</H2>
       <GuideList>
-        <li>Open <InlineLink href="/settings/account#api-tokens">Settings → Account</InlineLink> and choose <UiPath>New token preview</UiPath> under API tokens.</li>
-        <li>Name the token, pick the workspace it works in, and choose its permissions. Presets cover common jobs: <strong>Board agent</strong> (read and work on board issues), <strong>Board manager</strong>, <strong>Files read-only</strong> and <strong>Files read and write</strong>.</li>
+        <li>Open <InlineLink href="/settings/api-tokens">Settings → API Tokens</InlineLink> and choose <UiPath>New token preview</UiPath>.</li>
+        <li>
+          Name the token, choose its workspace and pick a <InlineLink href="/docs/settings/api-tokens">template</InlineLink>.
+          For example, <UiPath>Board agent</UiPath> works on board issues. Use <UiPath>Customize permissions</UiPath> for individual grants.
+        </li>
         <li>Choose when it expires: 30 days by default, or a date up to 90 days away.</li>
         <li>Confirm with your password, Google or two-factor code, then copy the token. It&apos;s shown only once.</li>
       </GuideList>
@@ -271,7 +274,7 @@ curl "${API_BASE_URL}/api/principal" \\
       </P>
       <GuideList>
         <li>The first call returns 403 <Code>ACTION_REAUTH_REQUIRED</Code> with an <Code>actionProof</Code> holding an <Code>id</Code>, its <Code>state</Code>, <Code>expiresAt</Code> and an <Code>approvalPath</Code>.</li>
-        <li>You open <Code>https://www.filestor.com</Code> + <Code>approvalPath</Code>, confirm it&apos;s you, and approve or deny. Pending requests also appear on <InlineLink href="/settings/account">Settings → Account</InlineLink>. Approving doesn&apos;t run the action.</li>
+        <li>You open <Code>https://www.filestor.com</Code> + <Code>approvalPath</Code>, confirm it&apos;s you, and approve or deny. Pending requests also appear on <InlineLink href="/settings/api-tokens">Settings → API Tokens</InlineLink>. Approving doesn&apos;t run the action.</li>
         <li>Send the identical request again with the header <Code>X-Filestor-Action-Proof: &lt;id&gt;</Code>. It runs once.</li>
       </GuideList>
       <P>

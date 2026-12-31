@@ -8,7 +8,7 @@ import type { SortOrder } from "@/lib/store";
 export interface DirectoryEntry {
   name: string;
   href: string;
-  type: "Folder" | "Note" | "Board" | "Issue database";
+  type: "Folder" | "Note" | "Board" | "Issue database" | "Agent Context";
   detail?: string;
   size?: number;
   modified?: number;

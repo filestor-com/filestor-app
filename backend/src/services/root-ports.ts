@@ -25,7 +25,7 @@ export interface RootInsert {
   createdAt: Date;
 }
 
-export type RootOccupancy = "in_use_by_boards" | "in_use_by_issue_databases";
+export type RootOccupancy = "in_use_by_boards" | "in_use_by_issue_databases" | "in_use_by_agent_context";
 
 export interface RootRepository {
   findById(id: string, organizationId?: string): Promise<Root | null>;
@@ -40,7 +40,7 @@ export interface RootRepository {
   /** Deletes every root in the org that references `agentId` — the
    *  agent-delete cascade (AgentUnitOfWork). */
   deleteByAgent(agentId: string, organizationId: string): Promise<void>;
-  setReadMode(id: string, organizationId: string, mode: RootReadMode): Promise<void>;
+  setReadMode(id: string, organizationId: string, mode: RootReadMode): Promise<void | "team_context">;
 }
 
 /** One-method port for createAgentRoot's tenancy/enrollment gate. The

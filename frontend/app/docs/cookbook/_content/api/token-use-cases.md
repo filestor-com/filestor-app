@@ -23,20 +23,31 @@ Each row is a common automation and the permissions its token needs. Give a toke
 ## Steps
 
 1. **Find the automation** in the tables below.
-2. **Create a token** with exactly those permissions: [Create an API token](/docs/cookbook/api/create-a-token). Where a preset matches, choose it.
+2. **Create a token** with exactly those permissions: [Create an API token](/docs/cookbook/api/create-a-token). Choose a matching **Template** or open **Customize permissions**.
+
+### Issues and workspace access
+
+Each template in this table includes `roots:read`. Notes use file permissions. For private instructions, select **Read your agent context** separately.
+
+| Automation | Additional permissions | Minimum role | Template |
+| --- | --- | --- | --- |
+| Report across notes, files, issues and boards | `files:read`, `issues:read`, `boards:read` | Viewer | **Workspace read-only** |
+| Work on workspace issues | `issues:read`, `issues:write` | Editor | **Issues agent** |
+| Work on and link workspace issues and board issues | `issues:read`, `issues:write`, `boards:read`, `boards:write` | Editor | **Issues and boards** |
+| Work across all four areas, including file deletion | `files:read`, `files:write`, `issues:read`, `issues:write`, `boards:read`, `boards:write` | Editor | **Workspace agent** |
 
 ### Boards
 
-| Automation | Permissions | Minimum role | Preset |
+| Automation | Permissions | Minimum role | Template |
 | --- | --- | --- | --- |
 | A coding agent that reads issues, moves them, comments and attaches screenshots | `boards:read`, `boards:write` (plus `roots:read`) | Editor | **Board agent** |
 | A dashboard or report that only reads boards | `boards:read` | Viewer | |
 | A CI job that files issues when a build fails | `boards:read`, `boards:write` (plus `roots:read`) | Editor | **Board agent** |
-| A script that creates and archives boards, or manages linked GitHub repositories | `boards:read`, `boards:write`, `boards:manage` (plus `roots:read`) | Admin | **Board manager** |
+| A script that creates and archives boards, edits states or inspects linked GitHub repositories | `boards:read`, `boards:write`, `boards:manage` (plus `roots:read`) | Admin | **Board manager** |
 
 ### Files and storage
 
-| Automation | Permissions | Minimum role | Preset |
+| Automation | Permissions | Minimum role | Template |
 | --- | --- | --- | --- |
 | A backup that lists and downloads files | `roots:read`, `files:read` | Viewer | **Files read-only** |
 | A sync job that uploads, renames, moves and deletes files | `roots:read`, `files:read`, `files:write` | Editor | **Files read and write** |
@@ -47,7 +58,7 @@ Each row is a common automation and the permissions its token needs. Give a toke
 
 ### Workspace and billing
 
-| Automation | Permissions | Minimum role | Preset |
+| Automation | Permissions | Minimum role | Template |
 | --- | --- | --- | --- |
 | A directory sync that reads members and invitations | `members:read`, `invitations:read` | Viewer | |
 | An onboarding script that invites people and adds them to groups | `invitations:manage`, `groups:read`, `groups:manage` | Admin | |

@@ -83,7 +83,17 @@ export const AUDIT_ACTIONS = {
   /** F/2 token-native name/slug update of the bound organization. Metadata
    *  names the changed fields only, never their values. */
   OrganizationUpdate: "organization.update",
-  // Issues
+  TeamContextAttach: "team_context.attach",
+  TeamContextDetach: "team_context.detach",
+  TeamContextPolicy: "team_context.policy",
+  TeamContextCreate: "team_context.create",
+  TeamContextUpdate: "team_context.update",
+  TeamContextDelete: "team_context.delete",
+  AgentContextAttach: "agent_context.attach",
+  AgentContextDetach: "agent_context.detach",
+  AgentContextCreate: "agent_context.create",
+  AgentContextUpdate: "agent_context.update",
+  AgentContextDelete: "agent_context.delete",
   IssueDatabaseCreate: "issue_database.create",
   IssueBoardPair: "issue_database.board_pair",
   IssueDatabaseAccessUpdate: "issue_database.access_update",

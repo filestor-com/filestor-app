@@ -51,7 +51,7 @@ Turn Markdown notes into public pages that anyone can read without signing in, s
 3. Choose **Publish**. Filestor copies the page's pretty link to your clipboard and shows the secret link under **Secret link — shown once. It works even without your handle.** Copy the secret link now if you want it.
 4. Repeat for each note. Publish a note once: publishing it again makes a second page with `-2` at the end of its address.
 
-Find your pages under **Your live pages** on that tab or **Published** in the sidebar. The **Published** badge also reflects your own pages. Other members may have published the same note. Edits can appear on every live page within about 30 seconds. Before adding private content, ask an owner or admin to review **Public links** in **Settings → Account** and revoke all affected pages and share links.
+Find your pages under **Your live pages** on that tab or expand **Notes → published pages** in the sidebar. The **Published** badge also reflects your own pages. Other members may have published the same note. Edits can appear on every live page within about 30 seconds. Before adding private content, ask an owner or admin to review **Notes → published pages** and **Files → public links** and revoke all affected pages and share links.
 
 ### Set the handle and the template
 
@@ -71,7 +71,7 @@ DNS details and errors are on [Custom domains](/docs/custom-domains).
 
 ## Check that it worked
 
-- **Settings → Publishing → Published pages** lists each page with its link, using your handle or, once it's **Active**, your domain.
+- **Notes → published pages** lists each page with its link, using your handle or, once it's **Active**, your domain.
 - Open a page's link in a private browser window: the note shows in your theme, without signing in.
 - With the domain **Active**, `https://www.example.com/<page>` shows the page.
 
@@ -83,14 +83,14 @@ DNS details and errors are on [Custom domains](/docs/custom-domains).
 | **Publishing works on R2 and S3 storage. Notes on an agent volume can't be published.** | The note is on an agent root | Move the note to a vault on an R2 or S3 root |
 | **Handle must be 2–40 characters: lowercase letters, numbers, and hyphens** | The handle is too short, too long, uses other characters or is reserved | Choose another |
 | **That handle is already taken** | Someone else has it | Choose another |
-| A visitor sees **This page isn't available** | The page expired or was unpublished, the note was renamed or moved, or the handle changed since the link was made | Publish the note again, or copy the current link from **Published pages** |
+| A visitor sees **This page isn't available** | The page expired or was unpublished, the note was renamed or moved, or the handle changed since the link was made | Publish the note again, or copy the current link from **Notes → published pages** |
 | Links between notes go nowhere | `[[wiki links]]` don't work on published pages | Link to the other page's full URL |
 | **DNS verification record not found yet** | The TXT record hasn't propagated, or its name or value differs | Check it against **Settings → Publishing**, wait, and **Verify DNS** again |
 | **That custom domain is already verified by another publisher** | Someone else verified the domain first | Use another hostname |
 | **Too many custom-domain checks; try again later** | You verified or refreshed more than 10 times in 5 minutes | Wait a few minutes |
 | **Routing pending** doesn't change | The CNAME is missing or wrong, or the certificate is still being issued | Check the CNAME's name and target, wait, then **Refresh status** |
 
-To take a page down, choose **Unpublish** on it under **Your live pages** in the note's Publish dialog, or under **Published pages** in **Settings → Publishing**. This takes down one page. Publishing again creates a new secret link and can reuse the old public address, including on a custom domain.
+To take a page down, choose **Unpublish** on it under **Your live pages** in the note's Publish dialog, or under **Notes → published pages**. This takes down one page. Publishing again creates a new secret link and can reuse the old public address, including on a custom domain.
 
 ## Next
 

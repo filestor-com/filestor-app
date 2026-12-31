@@ -14,7 +14,7 @@ export default function BoardGuide() {
         Board tracks work as issues that move through a board&apos;s states, its columns. Every board
         starts with <UiPath>Backlog</UiPath>, <UiPath>Todo</UiPath>, <UiPath>In progress</UiPath>,{" "}
         <UiPath>Done</UiPath> and <UiPath>Canceled</UiPath>; owners and admins can add, rename, reorder
-        and remove columns in <UiPath>Board settings</UiPath> → <UiPath>Columns</UiPath>. Boards are under <UiPath>Board</UiPath> in the sidebar. For a
+        and remove columns in <UiPath>Board settings</UiPath> → <UiPath>Columns</UiPath>. Boards are under <UiPath>Boards</UiPath> in the sidebar. For a
         step-by-step walkthrough, see{" "}
         <InlineLink href="/docs/cookbook/app/run-a-project-on-a-board">Run a project on a board</InlineLink>;
         for pull requests, see{" "}
@@ -48,18 +48,18 @@ export default function BoardGuide() {
 
       <H2 id="find">Find boards</H2>
       <P>
-        Open <InlineLink href="/board">Board</InlineLink> to list the boards you can read. Each row shows
+        Open <InlineLink href="/board">Boards</InlineLink> to list the boards you can read. Each row shows
         the board&apos;s name and key, with a <UiPath>Restricted</UiPath> badge if only some members can
         read it. Switch between <UiPath>Active</UiPath> and <UiPath>Archived</UiPath> to see archived
-        boards. Your boards are also listed under <UiPath>Board</UiPath> in the sidebar.
+        boards. Your boards are also listed under <UiPath>Boards</UiPath> in the sidebar.
       </P>
 
       <H2 id="create">Create a board</H2>
       <P>
-        Owners and admins can select an R2 storage under <UiPath>Board</UiPath> in the sidebar
+        Owners and admins can select an R2 storage under <UiPath>Boards</UiPath> in the sidebar
         and choose <UiPath>New → Create board</UiPath>. Use <UiPath>Up</UiPath> to return to all boards.
         To connect another storage, use the{" "}
-        <UiPath>+</UiPath> beside <UiPath>Board</UiPath>.
+        <UiPath>+</UiPath> beside <UiPath>Boards</UiPath>.
       </P>
       <GuideList>
         <li>Give the board a <UiPath>Name</UiPath> of 1–120 characters after trimming spaces.</li>

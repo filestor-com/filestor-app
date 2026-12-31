@@ -4,7 +4,7 @@ import { canonicalAgentPath } from "./agent-storage.service";
 import { hasDotDotSegment, isReservedRelativePath, joinStoragePath, relativeToRoot } from "@filestor/shared/paths";
 import { hasPermission } from "../permissions";
 import { AUDIT_ACTIONS } from "./audit.service";
-import { ForbiddenError, NotFoundError, RootInUseByBoardsError, RootInUseByIssueDatabasesError, ValidationError } from "./errors";
+import { ForbiddenError, NotFoundError, RootInUseByAgentContextError, RootInUseByBoardsError, RootInUseByIssueDatabasesError, ValidationError } from "./errors";
 import {
   isAccessDeniedError,
   isCanonicalObjectStoragePath,
@@ -199,6 +199,7 @@ export class RootService implements RootResolver {
     const result = boundDelete
       ? await this.rootRepository.occupancy(id, ctx.organizationId)
       : await this.rootRepository.deleteIfUnused(id, ctx.organizationId);
+    if (result === "in_use_by_agent_context") throw new RootInUseByAgentContextError();
     if (result === "in_use_by_boards") throw new RootInUseByBoardsError();
     if (result === "in_use_by_issue_databases") throw new RootInUseByIssueDatabasesError();
     if (boundDelete) await boundDelete();
@@ -495,7 +496,7 @@ export class RootService implements RootResolver {
   }
 
   async setReadMode(id: string, organizationId: string, mode: RootReadMode): Promise<void> {
-    await this.rootRepository.setReadMode(id, organizationId, mode);
+    if (await this.rootRepository.setReadMode(id, organizationId, mode) === "team_context") throw new RootInUseByAgentContextError();
   }
 
   private bucketSchemeForPath(targetPath: string): "r2" | "s3" | "agent" | null {

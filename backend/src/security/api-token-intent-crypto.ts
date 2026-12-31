@@ -28,9 +28,9 @@ export class ApiTokenIntentCrypto implements ApiTokenIntentCryptoPort {
     const equal = timingSafeEqual(Buffer.from(actual ?? digest("invalid-correlation"), "hex"), Buffer.from(valid ? storedHash : digest("missing-correlation"), "hex"));
     return !!actual && valid && equal;
   }
-  hashSelection(selection: ApiTokenMintSelection): string {
+  hashSelection(selection: ApiTokenMintSelection, context?: string): string {
     // Length-delimited JSON tuple, explicit version, absolute milliseconds.
     // Caller supplies B/2's already canonical (trimmed/sorted) selection.
-    return digest(JSON.stringify(["filestor:api-token-intent:selection:v1", selection.name, [...selection.scopes], selection.expiresAt.toISOString()]));
+    return digest(JSON.stringify(["filestor:api-token-intent:selection:v1", selection.name, [...selection.scopes], selection.expiresAt.toISOString(), ...(context ? [context] : [])]));
   }
 }

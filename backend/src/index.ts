@@ -1,3 +1,9 @@
+import { TeamContextService } from "./services/team-context.service";
+import { ContextDeliveryService } from "./services/context-delivery.service";
+import { R2ContextStore } from "./services/context-storage";
+import { ContextSnapshotSchema, SqliteContextFiles } from "./db/repositories/context-snapshot.repository";
+import { AgentContextService } from "./services/agent-context.service";
+import { DrizzleAgentContextRepository } from "./db/repositories/agent-context.repository";
 import { BoardNoteCopyService } from "./services/board-note-copy.service";
 import { FilesBoardNoteSource } from "./services/board-note-source.service";
 import { InvitationIdVisibilityService } from "./services/invitation-id-visibility";
@@ -38,6 +44,8 @@ import { apiTokenProductionConfigFromEnv, apiTokensEnabledFromEnv, composeApiTok
 import { closeDatabase, createDedicatedClient, getDb, getReleaseDb, initDatabase } from "./db/database";
 import { DrizzleAclRepository } from "./db/repositories/acl.repository";
 import { DrizzleAgentRepository } from "./db/repositories/agent.repository";
+import { DrizzleAdminUserCountsRepository } from "./db/repositories/admin-user-counts.repository";
+import { DrizzleAdminUserListRepository } from "./db/repositories/admin-user-list.repository";
 import { DrizzleAgentReleaseRepository, createAgentReleaseUnitOfWork } from "./db/repositories/agent-release.repository";
 import { DrizzleAppSettingsRepository, createRetentionSettingUnitOfWork } from "./db/repositories/app-settings.repository";
 import type { PlatformOperationAuditPort } from "./services/security-audit-ports";
@@ -155,6 +163,12 @@ import { AgentService } from "./services/agent.service";
 import { RegistryAgentConnection } from "./services/agent-connection.service";
 import { AgentStorageService } from "./services/agent-storage.service";
 import { AgentTunnelService } from "./services/agent-tunnel.service";
+import { AdminUserCountsService } from "./services/admin-user-counts.service";
+import { SupportService } from "./services/support.service";
+import { supportConfirmation } from "./services/support-mail";
+import { DrizzleSupportRepository } from "./db/repositories/support.repository";
+import { sendEmail } from "./services/email-dispatcher.service";
+import { AdminUserListService } from "./services/admin-user-list.service";
 import { AgentReleaseService } from "./services/agent-release.service";
 import { GroupService } from "./services/group.service";
 import { BoardAccessService } from "./services/board-access.service";
@@ -701,6 +715,11 @@ process.on("unhandledRejection", (reason) => {
 // Build app — the mount chain lives in app.ts (createApp) so tests can
 // build the fully-wired app without boot side effects. Order is
 // load-bearing: public surface → /api/auth/* pipeline → protected routes.
+const contextRepo = new DrizzleAgentContextRepository(getDb());
+const personalFiles = new SqliteContextFiles(new R2ContextStore(r2StorageService, joinPath(tmpdir(), "filestor-context-cache"),
+  new ContextSnapshotSchema(openBoardDatabase, schemaDigest)));
+const teamFiles = new SqliteContextFiles(new R2ContextStore(r2StorageService, joinPath(tmpdir(), "filestor-team-context-cache"),
+  new ContextSnapshotSchema(openBoardDatabase, schemaDigest, true)));
 const app = createApp({
   principalReadService: new PrincipalReadService(organizationRepository),
   organizationReadService: new OrganizationReadService(organizationRepository, undefined, new DrizzleOrganizationInvitationReadRepository(getDb())),
@@ -786,8 +805,20 @@ const app = createApp({
   searchIndexer,
   searchService,
   notesIndexService,
+  agentContext: new AgentContextService(contextRepo, personalFiles, rootService),
+  teamContext: new TeamContextService(contextRepo, teamFiles),
+  contextDelivery: new ContextDeliveryService(contextRepo, personalFiles, teamFiles),
   agentService,
   agentTunnelService,
+  adminUserCountsService: new AdminUserCountsService(new DrizzleAdminUserCountsRepository(getDb()), isAuthEnabled()),
+  supportService: new SupportService(
+    new DrizzleSupportRepository(getDb()), isAuthEnabled(),
+    supportConfirmation(
+      process.env.PLAYWRIGHT_E2E_EMAIL_BYPASS === "true" ? async () => {} : sendEmail,
+      appBaseUrl(), process.env.SUPPORT_INBOX,
+    ),
+  ),
+  adminUserListService: new AdminUserListService(new DrizzleAdminUserListRepository(getDb()), isAuthEnabled()),
   agentReleaseService,
   groupService,
   boardService,

@@ -15,10 +15,12 @@ import { Menu as MenuIcon, PanelLeftClose, X } from "lucide-react";
 import { EXPLORER_ROUTE } from "@/lib/explorer-location";
 import { isInShellChrome, SHELL_CHROME_ATTRIBUTE } from "@/lib/keyboard";
 import type { NavigationKind } from "@/lib/navigation-history";
+import { SHARING_NAVIGATION } from "@/lib/sharing-navigation";
 import { SearchPaletteProvider, useSearchPaletteLauncher } from "@/components/search/search-palette";
 import type { SearchPaletteOrigin } from "@/components/search/use-search-palette";
 import { IconButton } from "@/components/ui/icon-button";
 import { PanelResizer } from "@/components/ui/panel-resizer";
+import { focusRing } from "@/components/ui/styles";
 import { useWorkspaceShell } from "./use-workspace-shell";
 import { useWindowTitle } from "./use-window-title";
 import { ShellRoleGenerationContext } from "./shell-role";
@@ -54,6 +56,8 @@ function isUnder(pathname: string | null, base: string): boolean {
 /** The palette's origin for the page the shell shows (§ 5.5): Explorer and
  *  Notes supply targets for creation actions even in workspace search. */
 export function paletteOriginForPath(pathname: string | null): SearchPaletteOrigin {
+  // Sharing lists have no folder or vault for creation commands.
+  if (Object.values(SHARING_NAVIGATION).some(({ href }) => pathname === href)) return "settings";
   if (isUnder(pathname, "/explorer")) return "explorer";
   if (isUnder(pathname, "/notes")) return "notes";
   return "settings";
@@ -79,7 +83,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
     );
   }
 
-  // No usable workspace: no page renders until one is open (FIX-39).
+  // Personal pages are exempt from the workspace requirement (FIX-39).
   if (shell.access.access.kind !== "open") return <WorkspaceAccessScreen model={shell.access} />;
 
   return (
@@ -178,7 +182,7 @@ function ShellFrame({ userId, workspaceName, children }: { userId: string | null
 
       <header {...chrome} className="col-span-full flex h-[var(--workspace-header-height)] items-center justify-between gap-2 border-b border-border bg-bg-sidebar px-2 md:px-4">
         <div className="min-w-0">
-          <Brand size="sm" />
+          <Brand href="/" size="sm" className={`block w-fit rounded-lg ${focusRing}`} />
           <div className="truncate text-meta leading-4 text-text-secondary md:hidden">{workspaceName ?? "Workspace"}</div>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">

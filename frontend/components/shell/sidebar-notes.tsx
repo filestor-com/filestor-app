@@ -26,6 +26,7 @@ import { Menu, MenuItem } from "@/components/ui/menu";
 import { cx, focusRing } from "@/components/ui/styles";
 import { noteTreeKey, useNotesSection, type NotesSectionModel, type NotesVaultModel } from "./use-notes-section";
 import { useTreeNavigation, type TreeNavigation } from "./use-tree-navigation";
+import { SidebarSharingGroup } from "./sidebar-sharing";
 import { SidebarHeading, TreeMarker, StorageRow, indent, rowClasses, rowState } from "./sidebar-rows";
 
 // Drag payload for an in-vault move. dataTransfer values can only be READ on
@@ -194,6 +195,7 @@ export function SidebarNotes({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <section aria-labelledby={headingId} className="mt-4">
       <SidebarHeading id={headingId} section="Notes" onNavigate={onNavigate} />
+      <SidebarSharingGroup section="Notes" onNavigate={onNavigate} />
       {shown && errors.map((error) => (
         <div key={error.key} role="alert" className="mx-2 mb-1 flex items-start gap-2 rounded-[var(--radius-button)] border border-danger/40 bg-bg-primary px-2 py-1 text-meta text-danger">
           <span className="min-w-0 flex-1">{error.message}</span>

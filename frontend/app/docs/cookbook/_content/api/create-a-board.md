@@ -38,7 +38,7 @@ Renaming a board is also app-only. Calling an app-only action with a token answe
 
 ## Before you start
 
-- A token with `boards:manage` to create, archive and restore, and `boards:read` to list boards. To find a root, also `roots:read`. The **Board manager** preset has all of these, plus `boards:write`. See [Create an API token](/docs/cookbook/api/create-a-token).
+- A token with `boards:manage` to create, archive and restore, and `boards:read` to list boards. To find a root, also `roots:read`. The **Board manager** template has all of these, plus `boards:write`. See [Create an API token](/docs/cookbook/api/create-a-token).
 - The **admin** or **owner** role in the workspace. Editors and viewers get `403 BOARD_FORBIDDEN`, even with `boards:manage`.
 - At least one R2 storage root. To connect one, see [Connect Storage](/docs/storage).
 - `curl`, `jq` and `uuidgen`.
@@ -167,7 +167,7 @@ A new or restored board has `archivedAt` `null` and `capabilities.write` `true`;
 | `409 BOARD_SETTINGS_CONFLICT` | The board changed since you read `settingsRev`; `conflict.settingsRev` is the current one | Read the board again and send the new revision |
 | `404 BOARD_NOT_FOUND` | No board with that ID, or you can't read it | Look the ID up again (step 3) |
 | `403 BOARD_FORBIDDEN` | Your role isn't admin or owner | Ask an admin to create the board, or to change your role |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:manage` (or `roots:read` for step 1) | Create a token with the **Board manager** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:manage` (or `roots:read` for step 1) | Create a token with the **Board manager** template |
 | `403 AUTH_METHOD_NOT_ALLOWED` | The action is app-only: renaming, changing who can read, deleting | Do it in **Board settings** |
 | `400 BOARD_IDEMPOTENCY_KEY_REQUIRED`, `409 IDEMPOTENCY_KEY_REUSED` | The key is missing or not a UUID, or was used for a different request | See [Create board issues from a script or CI](/docs/cookbook/api/create-issues-from-ci#when-to-resend-with-the-same-key) |
 

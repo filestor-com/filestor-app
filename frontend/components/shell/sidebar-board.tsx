@@ -33,7 +33,7 @@ export function SidebarBoard({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <section aria-labelledby={headingId} className="mt-4">
-      <SidebarHeading id={headingId} section="Board" onNavigate={onNavigate} />
+      <SidebarHeading id={headingId} section="Boards" onNavigate={onNavigate} />
       {section.status === "loading" && <p role="status" className="px-2 py-1 text-control text-text-muted">Loading boards…</p>}
       {section.status === "error" && (
         <p role="alert" className="flex items-center gap-2 px-2 py-1 text-control text-text-secondary">

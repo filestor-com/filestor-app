@@ -1,3 +1,4 @@
+import { contextPreview } from "./api-token-issuance-policy.service";
 import { API_TOKEN_INTENT_LIMITS } from "./api-token-intent-ports";
 import type { ApiTokenIntentCryptoPort, ApiTokenAttemptExpectation, ApiTokenWindowLimits } from "./api-token-intent-ports";
 import type { ApiTokenMintRequest, ApiTokenVerifiedMintUnitOfWork, ApiTokenTransactionPort, ApiTokenVerifiedMintSelection } from "./api-token-lifecycle-ports";
@@ -73,7 +74,7 @@ export class ApiTokenIssuanceService implements ApiTokenVerifiedMintUnitOfWork {
         let canonical;
         try { canonical = prepareApiTokenSelection(selection, this.time()); } catch { throw new ApiTokenIntentError(); }
         if (canonical.name !== selection.name || JSON.stringify(canonical.scopes) !== JSON.stringify(selection.scopes)
-          || this.crypto.hashSelection(canonical) !== proof.intent.requestHash || proof.facts.session.activeOrganizationId !== proof.intent.organizationId
+          || this.crypto.hashSelection(canonical, contextPreview(proof.facts)) !== proof.intent.requestHash || proof.facts.session.activeOrganizationId !== proof.intent.organizationId
           || proof.attempt.finalSessionId !== sessionId) throw new ApiTokenIntentError();
         const at = this.time();
         const next = State.transition(proof.attempt, { to: "consumed", at });
@@ -142,13 +143,14 @@ export class ApiTokenIssuanceService implements ApiTokenVerifiedMintUnitOfWork {
     const intent: ApiTokenIntentRecord | ApiTokenActionIntentRecord | null = action ? await this.actionIntent(repo, expected) : await repo.findIntent(expected),
       attempt = await repo.findAttempt(expected);
     if (!intent || !attempt || !this.crypto.verifyCorrelation(correlation, intent.correlationHash)
-      || (isActionIntent(intent) ? !action : this.crypto.hashSelection(intent) !== intent.requestHash)
+      || isActionIntent(intent) !== action
       || attempt.securityEpoch !== await repo.lockedSecurityEpoch()
       || !isIntentDate(attempt.createdAt) || at < attempt.createdAt) throw new ApiTokenIntentError();
     const deadline = verified ? attempt.proofExpiresAt : attempt.pendingExpiresAt;
     if (!isIntentDate(deadline) || at >= deadline) throw new ApiTokenIntentError();
     const provenance = await repo.findProvenance(attempt.id), facts = await repo.issuanceFacts();
     if (!provenance || provenance.phase !== "complete" || provenance.candidateSessionId !== sessionId || !facts
+      || (!isActionIntent(intent) && this.crypto.hashSelection(intent, contextPreview(facts)) !== intent.requestHash)
       || facts.user.id !== intent.userId || facts.member.id !== intent.memberId || facts.member.userId !== intent.userId
       || facts.member.organizationId !== intent.organizationId || facts.organization.id !== intent.organizationId
       || facts.user.mfaRequired !== attempt.mfaRequired || !isIntentDate(attempt.firstFactorCompletedAt)

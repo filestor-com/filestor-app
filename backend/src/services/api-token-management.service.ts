@@ -1,3 +1,5 @@
+import { parsePlanMetadata } from "./organization-plan.service";
+import { contextPreview } from "./api-token-issuance-policy.service";
 import { API_TOKEN_INTENT_LIMITS, type ApiTokenWindowLimits } from "./api-token-intent-ports";
 import type { ApiTokenManagementReadPort, ApiTokenAdmissionUnitOfWork, ApiTokenSessionActor, ApiTokenFlowState } from "./api-token-management-ports";
 import type { ApiTokenActionIntentRecord, ApiTokenIntentCryptoPort, ApiTokenIntentRecord, ApiTokenIntentExpectation } from "./api-token-intent-ports";
@@ -20,6 +22,11 @@ export class ApiTokenManagementService {
     private readonly crypto: ApiTokenIntentCryptoPort, private readonly digest: AuthProvenanceDigestPort, private readonly policy: ApiTokenIssuancePolicyPort,
     private readonly lifecycle: { tokens: ApiTokenService; mint: ApiTokenMintService; audit: Pick<SecurityAuditService, "bindAccount"> },
     private readonly now = () => new Date(), private readonly limits: ApiTokenWindowLimits = API_TOKEN_INTENT_LIMITS) {}
+  async contextMode(userId: string, organizationId: string) {
+    const facts = await this.reads.contextFacts(userId, organizationId);
+    if (!facts) throw new ApiTokenIntentError();
+    return parsePlanMetadata(facts.metadata) === "individual" ? null : facts.mode ?? "optional";
+  }
   list(userId: string, options: { limit?: number; after?: ApiTokenListCursor }) { return this.lifecycle.tokens.listOwned(userId, options); }
   private emit(userId: string, event: AccountSecurityAuditEvent) {
     try { void this.lifecycle.audit.bindAccount({ userId, principal: { kind: "session" } })(event).catch(() => {}); } catch { /* best effort */ }
@@ -67,7 +74,7 @@ export class ApiTokenManagementService {
         || facts.session.expiresAt <= at || isActiveBan(facts.user, at)) throw new ApiTokenIntentError();
       this.requireIntentLifetime(selected.expiresAt, at);
       this.policy.require(selected, facts, at);
-      const row = ApiTokenIntentStateMachine.pendingIntent({ ...binding, ...selected, id: this.crypto.generateId(),
+      const row = ApiTokenIntentStateMachine.pendingIntent({ ...binding, ...selected, context: contextPreview(facts), id: this.crypto.generateId(),
         correlationHash: this.crypto.hashCorrelation(correlation.reveal())! }, at, this.crypto, this.limits);
       await intents.replaceIntent(row); return row;
     });

@@ -523,3 +523,30 @@ function formatExpiry(iso: string): string {
   const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
   return `on ${day} at ${time} UTC`;
 }
+
+/** Receipts never echo text submitted through the public support form. */
+export function renderSupportReceipt(number: number, url: string, token?: string): RenderedEmail {
+  const details = [["Your Case Number", String(number)]];
+  if (token) details.push(["Your Access Token", token]);
+  const instruction = token
+    ? "Save your case number and private access token. Use them with this email address to track your ticket."
+    : "Sign in to see your ticket and reply.";
+  const title = "We received your request";
+  const thanks = "Thank you for contacting Filestor Support.";
+  const ignore = "If you did not submit this request, you can safely ignore this email.";
+  const blocks = details.map(([label, value]) => `
+    <div style="margin:16px 0;padding:16px;background:#f4f4f5;border-radius:8px;text-align:center;">
+      <p style="margin:0 0 4px;font-size:13px;color:#52525b;">${label}</p>
+      <p style="margin:0;font-size:${label === "Your Case Number" ? 22 : 16}px;font-weight:700;color:#0f172a;word-break:break-all;">${escapeHtml(value)}</p>
+    </div>`).join("");
+  return {
+    text: wrapText([title, thanks, ...details.map(([label, value]) => label + "\n" + value), instruction, url, ignore].join("\n\n")),
+    html: wrapHtml(`<h1 style="font-size:22px;">${title}</h1><p>${thanks}</p>${blocks}<p>${instruction}</p>
+      ${ctaButtonHtml(url, token ? "Track a Ticket" : "View Ticket")}<p style="font-size:12px;">${ignore}</p>`),
+  };
+}
+
+export function renderSupportAlert(number: number, url: string): RenderedEmail {
+  const title = `New support ticket ${number}`;
+  return { text: wrapText(title + "\n\n" + url), html: wrapHtml(`<p>${title}</p>${ctaButtonHtml(url, "View Ticket")}`) };
+}

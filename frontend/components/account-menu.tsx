@@ -6,6 +6,7 @@ import {
   Building2,
   CreditCard,
   HardDrive,
+  KeyRound,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -16,9 +17,9 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
+import { APP_ADMIN_PATH } from "@/lib/app-admin";
 import { HOME_PATH } from "@/lib/landing";
 import type { SettingsSectionId } from "@/lib/settings-sections";
-import { openSupportEmail } from "@/lib/support";
 import { THEMES, useTheme } from "@/lib/theme";
 import { Menu, MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuSub } from "@/components/ui/menu";
 import { cx, focusRing, touchTarget } from "@/components/ui/styles";
@@ -27,13 +28,13 @@ import { useAccountMenu } from "./use-account-menu";
 
 const SECTION_ICONS: Record<SettingsSectionId, ReactNode> = {
   account: <UserRound size={14} />,
+  "api-tokens": <KeyRound size={14} />,
   organization: <Building2 size={14} />,
   storage: <HardDrive size={14} />,
   publishing: <Globe size={14} />,
   integrations: <Plug size={14} />,
   billing: <CreditCard size={14} />,
   "audit-log": <ScrollText size={14} />,
-  admin: <ShieldCheck size={14} />,
 };
 
 /** The theme choices. Mounted only while the Theme submenu is open. */
@@ -53,13 +54,13 @@ function ThemeChoices() {
 /**
  * The signed-in user's menu (docs/design/account-menu-navigation.md): an
  * avatar button at the top right of the workspace shell's top bar and of the
- * marketing header. It opens Workspace (Home), the Settings sections the
+ * marketing header. It opens Workspace (Home), App Admin for operators, the Settings sections the
  * user may use (the Settings navigation's own permission-filtered list),
  * Theme (docs/design/ui-refresh.md § 3.4), Support and Log out.
  */
 export function AccountMenu({ size = 28 }: { size?: number }) {
   const router = useRouter();
-  const { displayName, email, sections, signingOut, logOutError, logOut } = useAccountMenu();
+  const { displayName, email, sections, showAppAdmin, signingOut, logOutError, logOut } = useAccountMenu();
   if (!displayName) return null;
 
   return (
@@ -90,6 +91,11 @@ export function AccountMenu({ size = 28 }: { size?: number }) {
         <MenuItem icon={<LayoutDashboard size={14} />} onSelect={() => router.push(HOME_PATH)}>
           Workspace
         </MenuItem>
+        {showAppAdmin && (
+          <MenuItem icon={<ShieldCheck size={14} />} onSelect={() => router.push(APP_ADMIN_PATH)}>
+            App Admin
+          </MenuItem>
+        )}
         <MenuSeparator />
         {sections.map((section) => (
           <MenuItem key={section.id} icon={SECTION_ICONS[section.id]} onSelect={() => router.push(section.href)}>
@@ -100,7 +106,7 @@ export function AccountMenu({ size = 28 }: { size?: number }) {
         <MenuSub label="Theme" icon={<Palette size={14} />}>
           <ThemeChoices />
         </MenuSub>
-        <MenuItem icon={<LifeBuoy size={14} />} onSelect={openSupportEmail}>
+        <MenuItem icon={<LifeBuoy size={14} />} onSelect={() => router.push("/support")}>
           Support
         </MenuItem>
         <MenuSeparator />

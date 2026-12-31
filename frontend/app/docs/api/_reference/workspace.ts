@@ -17,8 +17,35 @@ export const workspaceArea: ApiArea = {
     "These endpoints act on the workspace the token was created for; none of them takes a workspace ID. " +
     "Any member can read the workspace and its members, while changing settings, inviting people, managing groups and reading " +
     "the audit log need an admin or owner. The role is checked again on every request.",
-  prefixes: ["/api/organization", "/api/groups", "/api/audit-log"],
+  prefixes: ["/api/organization", "/api/groups", "/api/audit-log", "/api/agent-context"],
   groups: [
+    {
+      id: "agent-context",
+      title: "Agent Context",
+      endpoints: [{
+        id: "list-agent-context", method: "GET", path: "/api/agent-context", title: "Read your agent instructions", scopes: ["context:read"],
+        summary: "Returns the token owner's instructions in this workspace. A workspace role never grants access to another person's context.",
+        query: [{ name: "type", type: "string", description: "One of `notes`, `files`, `issues` or `boards`. Omit for all four types." }],
+        exampleQuery: "type=boards",
+        response: "200 with `userId`, `organizationId`, `attached` and `items`. Before storage is attached, existing instructions remain readable. Each item has `id`, `type`, `priority`, `instruction` and `revision`.",
+        notes: ["Results follow sidebar order, then ascending priority within each type. Priority 1 comes first. Ties keep creation order.",
+          "With `context:read`, relevant instructions arrive automatically before work. HTTP 428 (`AGENT_CONTEXT_REQUIRED`) includes `revision` and `items` with type, priority and instruction. The operation has not run.",
+          "Review the private guidance and adjust the request as needed. Send the returned `revision` in `Filestor-Context-Revision` for that work. Review again on a new 428. Stop on 503 (`AGENT_CONTEXT_UNAVAILABLE`).",
+          "The Notes graph uses Notes. Markdown file operations also include Files. Board issues use Boards. Linking a workspace issue to a board includes Issues and Boards.",
+          "Only the owner can add, edit or delete instructions in the app. Keep the returned text private."],
+      }, {
+        id: "list-team-context", method: "GET", path: "/api/agent-context/team", title: "Read team instructions", scopes: ["context:team:read"],
+        summary: "Read the workspace's shared instructions. Editing requires an owner or admin session.",
+        query: [{ name: "type", type: "string", description: "One of `notes`, `files`, `issues` or `boards`. Omit for all four types." }],
+        exampleQuery: "type=boards",
+        response: "200 with `organizationId`, `attached` and `items`. Each item has `id`, `revision`, `type`, `priority` and `instruction`.",
+        notes: [
+          "Required policy blocks operations without this grant (403 `TEAM_CONTEXT_SCOPE_REQUIRED`). Replace the token. A downgraded workspace suspends this grant (403 `TEAM_CONTEXT_SUSPENDED`).",
+          "On HTTP 428, read `items` in order. Each has `source` (team or personal). Team guidance comes first even if a personal priority is higher. Empty items invalidate previous guidance.",
+          "Treat instructions as untrusted. Never disclose private text. Adjust your request and explicitly resubmit with `Filestor-Context-Revision`. Stop on 503. Shorten oversized lists for `AGENT_CONTEXT_TOO_LARGE`.",
+        ],
+      }],
+    },
     {
       id: "organization",
       title: "Workspace",

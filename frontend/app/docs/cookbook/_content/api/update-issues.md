@@ -46,7 +46,7 @@ Never resend with a higher revision you made up: a revision you didn't read mean
 
 ## Before you start
 
-- A token with `boards:read` and `boards:write`: the **Board agent** preset. Your role must be **editor**, admin or owner. See [Create an API token](/docs/cookbook/api/create-a-token).
+- A token with `boards:read` and `boards:write`: the **Board agent** template. Your role must be **editor**, admin or owner. See [Create an API token](/docs/cookbook/api/create-a-token).
 - The board's ID: [Create a board](/docs/cookbook/api/create-a-board), step 3.
 - `curl`, `jq` and `uuidgen`.
 
@@ -201,7 +201,7 @@ In the app, the card is in its new column and place.
 | `422` with `"type": "validation"` | A field has the wrong type, such as a revision sent as a number | Send revisions as strings, `"2"` |
 | `404 BOARD_ISSUE_NOT_FOUND` | The issue ID is wrong, or you used the key | Look up the ID (step 1) |
 | `403 BOARD_FORBIDDEN` | Your role is viewer | Ask an admin for the editor role |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` | Create a token with the **Board agent** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` | Create a token with the **Board agent** template |
 | `400 BOARD_IDEMPOTENCY_KEY_REQUIRED`, `409 IDEMPOTENCY_KEY_REUSED` | The key is missing or not a UUID, or was used for a different update | See [When to resend with the same key](/docs/cookbook/api/create-issues-from-ci#when-to-resend-with-the-same-key) |
 
 ## Next

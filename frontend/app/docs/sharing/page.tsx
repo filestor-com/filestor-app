@@ -1,4 +1,4 @@
-import { DocsArticle, GuideList, H2, InlineLink, P } from "@/app/docs/_components/docs-components";
+import { DocsArticle, GuideList, H2, InlineLink, P, UiPath } from "@/app/docs/_components/docs-components";
 
 export const metadata = {
   title: "Share files - Filestor Docs",
@@ -47,11 +47,18 @@ export default function SharingGuide() {
         published pages. They stay revoked even if another file later takes the old name, or
         the deleted file is brought back; create a new link from the file&apos;s current location.
       </P>
+      <H2 id="public-links">Manage public links</H2>
       <P>
-        <InlineLink href="/settings/account">Settings → Account</InlineLink> lists every active
-        share link and published page you created, with Revoke, and stays available while the
-        workspace&apos;s billing is lapsed. Owners and admins see the links of every member there,
-        including people who have left the workspace.
+        Open <InlineLink href="/explorer/public-links">Files → public links</InlineLink> to
+        see your active download links. Use the arrow beside <UiPath>public links</UiPath> to
+        show or hide shortcuts. Select a file name to jump to its link in the list.
+        Check the file path, link prefix, expiration and
+        download count. Choose <UiPath>Revoke</UiPath> and confirm to stop sharing that link.
+        Owners and admins can also revoke links from other and former members.
+      </P>
+      <P>
+        You can revoke links even when billing has lapsed. For a note published to the web,
+        open <InlineLink href="/docs/publishing#published-pages">Notes → published pages</InlineLink>.
       </P>
     </DocsArticle>
   );

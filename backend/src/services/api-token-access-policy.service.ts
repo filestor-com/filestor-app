@@ -19,6 +19,7 @@ const WORKSPACE_SCOPES = new Set<ApiTokenScope>([
   'shares:read', 'shares:create', 'links:revoke',
   // I1 (docs/design/board-token-scopes.md): permission null; Board services decide the live tier.
   'boards:read', 'boards:write', 'boards:manage',
+  'context:read', 'context:team:read',
   'issues:read', 'issues:write', 'issues:manage',
 ]);
 

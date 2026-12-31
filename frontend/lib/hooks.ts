@@ -115,6 +115,8 @@ export function useApiTokenQueries(ownerId: string | null, sessionId: string | n
     queryFn: ({ signal }) => read(() => api.apiTokens.config(signal)) });
   const accounts = useQuery({ queryKey: [...prefix, "accounts"], enabled: available, retry: false, refetchOnWindowFocus: true,
     queryFn: ({ signal }) => read(() => api.apiTokens.accounts(signal)) });
+  const context = useQuery({ queryKey: [...prefix, "context", organizationId], enabled: available && !!organizationId, retry: false, staleTime: 0, refetchOnWindowFocus: true,
+    queryFn: ({ signal }) => read(() => api.apiTokens.contextMode(organizationId!, signal)) });
   const role = useQuery({ queryKey: [...prefix, "role", organizationId], enabled: available && !!organizationId, retry: false, staleTime: 0, refetchOnWindowFocus: true,
     queryFn: ({ signal }) => read(() => api.apiTokens.role(organizationId!, signal)) });
   async function refresh() {
@@ -124,7 +126,7 @@ export function useApiTokenQueries(ownerId: string | null, sessionId: string | n
     await client.cancelQueries({ queryKey: [...prefix, "list"] });
     await client.invalidateQueries({ queryKey: prefix });
   }
-  return { metadata, organizations, config, accounts, role, refresh };
+  return { metadata, organizations, config, accounts, role, context, refresh };
 }
 
 /** Direct operations: no Query or Mutation cache receives proof, factors or mint output. */
@@ -1087,7 +1089,7 @@ export interface LivePublishedPages {
  * unpublishing and handle/domain changes made through `usePublishActions`
  * (or a revoke through `useShareActions`) refresh it, and a page leaves the
  * list as it expires. `GET /api/publish` is billing-gated, so lists that must
- * stay usable while a workspace is lapsed (Settings → Account) use
+ * stay usable while a workspace is lapsed (Notes and Files) use
  * `useActiveShareLinks` instead.
  */
 export function useLivePublishedPages({ enabled = true }: { enabled?: boolean } = {}): LivePublishedPages {
@@ -1409,7 +1411,7 @@ export function usePublishActions() {
         const created = await api.publish.create(path, expiresInSeconds);
         const { token: _token, url: _url, ...page } = created;
         // A published page is also a `page`-kind link of its creator, so the
-        // link lists (Settings → Account, where it can be revoked while
+        // link lists (Notes, where it can be revoked while
         // billing is lapsed) gain it at once too. Its hash prefix is not in
         // the create response; the refetch brings it.
         const asLink: ShareSummary = {
@@ -1633,10 +1635,11 @@ export function useBoardActions() {
   return api.boards;
 }
 
-/** `api.agentReleases` + `api.audit` — the /admin page's release manager
- *  and retention control, and the /audit page's log list. */
+/** App Admin tools and workspace audit log reads. */
 export function useAdminActions() {
   return useMemo(() => ({
+    userCounts: api.admin.userCounts,
+    listUsers: api.admin.listUsers,
     agentReleases: api.agentReleases,
     audit: api.audit,
   }), []);
@@ -1687,4 +1690,12 @@ export function usePublicPublishActions() {
     contentByDomain: api.publish.contentByDomain,
     assetUrlByDomain: api.publish.assetUrlByDomain,
   }), []);
+}
+
+export function useSupportActions() {
+  return api.support;
+}
+
+export function useAgentContextActions() {
+  return api.agentContext;
 }

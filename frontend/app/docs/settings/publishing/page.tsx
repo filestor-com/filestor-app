@@ -8,7 +8,7 @@ export default function PublishingSettingsGuide() {
   return (
     <DocsArticle
       title="Publishing"
-      description="Choose the address and appearance of your published notes and review the pages you have shared."
+      description="Choose the address and appearance of your published notes."
     >
       <P>
         Every member can open <InlineLink href="/settings/publishing">Settings → Publishing</InlineLink>
@@ -31,13 +31,6 @@ export default function PublishingSettingsGuide() {
           <InlineLink href="/docs/custom-domains">custom domain setup</InlineLink> and verify the DNS records.
         </li>
       </GuideSteps>
-      <H2 id="pages">Review published pages</H2>
-      <P>
-        Under <UiPath>Published pages</UiPath>, copy the public address or choose{" "}
-        <UiPath>Unpublish</UiPath> to take a page down. The original note stays in storage.
-        Other members may have published the same note. An owner or admin can check{" "}
-        <InlineLink href="/docs/settings/account#public-links">Public links</InlineLink> for other copies.
-      </P>
     </DocsArticle>
   );
 }

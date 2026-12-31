@@ -10,7 +10,7 @@ import { FILE_COLUMNS, type DirectoryColumn } from "./directory-table";
 import { DirectoryEntries } from "./directory-entries";
 import { useDirectoryNavigation, useDirectoryOrder, type DirectoryEntry, type DirectoryField } from "./use-linked-directory";
 
-const SECTION_PATH = { notes: NOTES_ROUTE, board: BOARD_DIRECTORY_PATH, issues: "/issues" };
+const SECTION_PATH = { notes: NOTES_ROUTE, board: BOARD_DIRECTORY_PATH, issues: "/issues", agents: "/agents" };
 
 function databaseColumns(keyLabel: string): DirectoryColumn<DirectoryField>[] {
   return [
@@ -40,8 +40,12 @@ export function LinkedDirectory({
   footer?: ReactNode;
 }) {
   const keyLabel = section === "issues" ? "Prefix" : "Key";
-  const columns = section === "notes" ? FILE_COLUMNS : databaseColumns(keyLabel);
-  const labels = section === "notes" ? FILE_SORT_LABELS : { name: "Name", key: keyLabel, access: "Access", modified: "Modified" };
+  const columns: readonly DirectoryColumn<DirectoryField>[] = section === "agents" ? [
+    { field: "name", label: "Name" },
+    { field: "type", label: "Type", className: "max-md:hidden" },
+  ] : section === "notes" ? FILE_COLUMNS : databaseColumns(keyLabel);
+  const labels = section === "agents" ? { name: "Name", type: "Type" }
+    : section === "notes" ? FILE_SORT_LABELS : { name: "Name", key: keyLabel, access: "Access", modified: "Modified" };
   const navigation = useDirectoryNavigation(SECTION_PATH[section], crumbs.at(-1)?.href ?? parentHref);
   const { rows, sortField, sortOrder, setSortField, setSortOrder, onSort } = useDirectoryOrder(entries);
   return (

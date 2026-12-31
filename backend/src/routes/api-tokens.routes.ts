@@ -16,6 +16,9 @@ export function createApiTokenRoutes(http: ApiTokenManagementHttp) {
     .onError(({ error }) => error instanceof ApiTokenError ? apiTokenHttpError(error) : undefined)
     // Local to the routes below; never the app-global onRequest.
     .mapResponse(({ set }) => { replaceResponseHeaders(set.headers, TOKEN_PRIVATE_RESPONSE_HEADERS); })
+    .get("/api/account/api-token-context", ({ request, query }) => http.contextMode(request, query.organizationId), {
+      ...apiTokenUnavailable, transform: ({ query }) => requireApiTokenFields(query, ["organizationId"]),
+      query: t.Object({ organizationId: t.String({ minLength: 1, maxLength: 256 }) }, strict) })
     .get("/api/account/api-tokens", ({ request, query }) => http.list(request, query), {
       ...apiTokenUnavailable, transform: ({ query }) => requireApiTokenFields(query, ["limit", "cursor"]), query: t.Object({ limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })), cursor: t.Optional(t.String({ maxLength: 1024 })) }, strict) })
     .patch("/api/account/api-tokens/:id", ({ request, params, body }) => http.rename(request, params.id, body.name), {

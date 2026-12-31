@@ -26,7 +26,7 @@ Archiving isn't deleting: there is no call that deletes an issue. To remove a wh
 
 ## Before you start
 
-- A token with `boards:read` and `boards:write`: the **Board agent** preset, with the **editor** role or higher. See [Create an API token](/docs/cookbook/api/create-a-token).
+- A token with `boards:read` and `boards:write`: the **Board agent** template, with the **editor** role or higher. See [Create an API token](/docs/cookbook/api/create-a-token).
 - The board's ID: [Create a board](/docs/cookbook/api/create-a-board), step 3, and for one issue its ID: [Update issues](/docs/cookbook/api/update-issues), step 1.
 - `curl`, `jq` and `uuidgen`.
 
@@ -143,7 +143,7 @@ After the script, it's `0` (check further pages if the board has more than 100 d
 | `400 BOARD_INVALID_INPUT` | `expectedArchiveRev` isn't a revision, such as `"0"` | Send the value of `revisions.archive` |
 | `404 BOARD_ISSUE_NOT_FOUND` | The issue ID is wrong | Look it up again |
 | `403 BOARD_FORBIDDEN` | Your role is viewer | Ask an admin for the editor role |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` | Create a token with the **Board agent** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` | Create a token with the **Board agent** template |
 | `400 BOARD_IDEMPOTENCY_KEY_REQUIRED`, `409 IDEMPOTENCY_KEY_REUSED` | The key is missing or not a UUID, or was used for another issue | See [When to resend with the same key](/docs/cookbook/api/create-issues-from-ci#when-to-resend-with-the-same-key) |
 
 ## Next

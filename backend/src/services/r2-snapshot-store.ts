@@ -102,13 +102,17 @@ export abstract class R2SnapshotStore<Location extends { root: Root }, Handle> {
     this.forget(key);
   }
 
-  async create(location: Location): Promise<boolean> {
+  async create(location: Location, seed?: (db: Handle) => void): Promise<boolean> {
     const key = this.keyOf(location);
     const work = await this.workFile("create");
     try {
       const db = openSnapshot(work, { readonly: false, create: true });
       try {
         this.schema.initialize(db, this.transport.id(location));
+        if (seed) {
+          seed(db as unknown as Handle);
+          this.schema.assertInvariants(db, this.transport.id(location));
+        }
       } finally {
         db.close();
       }

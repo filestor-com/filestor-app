@@ -43,7 +43,7 @@ The author's own comments leave the question open, so an agent can add detail to
 
 ## Before you start
 
-- A token with `boards:read` and `boards:write`: the **Board agent** preset, with the **editor** role or higher. Reading needs only `boards:read`. See [Create an API token](/docs/cookbook/api/create-a-token).
+- A token with `boards:read` and `boards:write`: the **Board agent** template, with the **editor** role or higher. Reading needs only `boards:read`. See [Create an API token](/docs/cookbook/api/create-a-token).
 - The board's and the issue's IDs: [Create a board](/docs/cookbook/api/create-a-board), step 3, and [Update issues](/docs/cookbook/api/update-issues), step 1.
 - `curl`, `jq` and `uuidgen`.
 
@@ -189,7 +189,7 @@ A comment that answers a question by replying is only a `comment_created` row; t
 | `409 BOARD_LIMIT` | The issue has 1,000 comments | File a follow-up issue |
 | `409 BOARD_ISSUE_ARCHIVED`, `409 BOARD_ARCHIVED` | The issue or board is archived | Restore it first: [Archive issues](/docs/cookbook/api/archive-issues) |
 | `404 BOARD_ISSUE_NOT_FOUND` | The issue ID is wrong | [Update issues](/docs/cookbook/api/update-issues), step 1 |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` | Create a token with the **Board agent** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` | Create a token with the **Board agent** template |
 | `400 BOARD_IDEMPOTENCY_KEY_REQUIRED`, `409 IDEMPOTENCY_KEY_REUSED` | The key is missing or not a UUID, or was used for a different comment | See [When to resend with the same key](/docs/cookbook/api/create-issues-from-ci#when-to-resend-with-the-same-key) |
 
 ## Next

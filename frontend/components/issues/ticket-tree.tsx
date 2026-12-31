@@ -25,7 +25,7 @@ function TicketRow({ row, db, tree }: { row: Tree["rows"][number]; db: string; t
       <Link data-ticket={row.id} className="flex min-w-0 basis-full flex-wrap items-center gap-x-2 hover:underline md:flex-1"
         href={issueHref(db, row.id)} onClick={(event) => {
           if (!event.ctrlKey && !event.metaKey && !event.shiftKey) tree.mark({ id: row.id,
-            scroll: event.currentTarget.closest("[data-issue-scroll]")?.scrollTop ?? 0 });
+            scroll: event.currentTarget.closest("[data-workspace-scroll]")?.scrollTop ?? 0 });
         }}>
         <span className="font-mono text-meta text-accent [overflow-wrap:anywhere]">{row.key}</span>
         <span className="font-medium [overflow-wrap:anywhere]">{row.title}</span>
@@ -70,7 +70,7 @@ export function TicketResults({ db, tree, heading, child }: {
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => {
     if (!tree.restore || tree.loading || !heading.current) return;
-    const container = heading.current.closest("[data-issue-scroll]");
+    const container = heading.current.closest("[data-workspace-scroll]");
     const row = Array.from(list.current?.querySelectorAll<HTMLAnchorElement>("[data-ticket]") ?? [])
       .find((item) => item.dataset.ticket === tree.restore?.id);
     if (container) container.scrollTop = tree.restore.scroll;

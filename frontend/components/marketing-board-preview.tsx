@@ -2,33 +2,28 @@
 
 import { useState, type ReactNode } from "react";
 import {
-  ArrowUpRight, Building2, ChevronDown, CircleAlert, Ellipsis, Folder, Funnel,
-  GitMerge, GitPullRequest, House, Link, NotebookText, Settings, Sparkle,
-  Sparkles, Table2, Upload,
+  ArrowUpRight, Building2, ChevronDown, Ellipsis, Funnel, GitMerge,
+  GitPullRequest, House, Link, Settings, Sparkle, Sparkles, Upload,
 } from "lucide-react";
+import { SidebarSectionIcon } from "@/components/shell/sidebar-section-icon";
 import { Dialog } from "@/components/ui/dialog";
 
-const sections = [
-  [House, "Home"],
-  [NotebookText, "Notes"],
-  [Folder, "Files"],
-  [CircleAlert, "Issues"],
-  [Table2, "Boards"],
-] as const;
+const sections = ["Home", "Notes", "Files", "Issues", "Boards", "Agents"] as const;
 
 function WorkspaceSidebar() {
   return (
     <div aria-hidden="true" className="hidden w-[17.5%] shrink-0 flex-col gap-1 rounded-l-2xl border-r border-accent/25 bg-accent/[0.025] p-3 font-medium lg:flex xl:text-base">
-      <div className="mb-3 flex items-center gap-2 rounded-lg border border-accent/20 bg-bg-primary p-2">
-        <Building2 size={20} /> Studio North <ChevronDown size={16} className="ml-auto" />
+      <div className="mb-3 flex items-center gap-1.5 rounded-lg border border-accent/20 bg-bg-primary px-1.5 py-2 xl:gap-2 xl:px-2">
+        <Building2 size={16} /> Studio North <ChevronDown size={16} className="ml-auto" />
       </div>
-      {sections.map(([Icon, label]) => (
+      {sections.map(label => (
         <div key={label} className={`flex items-center gap-3 rounded-lg p-2 ${label === "Boards" ? "bg-accent/15 font-semibold" : ""}`}>
-          <Icon size={20} /> {label}
+          {label === "Home" ? <House size={16} /> : <SidebarSectionIcon section={label} />}
+          {label}
         </div>
       ))}
       <div className="mt-auto flex items-center gap-3 border-t border-accent/15 px-2 pt-4 pb-2">
-        <Settings size={20} /> Settings
+        <Settings size={16} /> Settings
       </div>
     </div>
   );
@@ -105,9 +100,15 @@ export function MarketingBoardPreview() {
     <figure aria-label="Sample Website launch board" className="flex rounded-2xl border border-accent/20 bg-bg-primary tracking-tight shadow-md">
       <WorkspaceSidebar />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between border-b border-accent/20 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-accent/20 px-4 py-3">
           <h2 className="text-xl font-bold tracking-tight xl:text-2xl">Website launch</h2>
-          <div aria-hidden="true" className="flex items-center gap-4 font-medium">
+          <div className="order-last w-full text-sm md:order-none md:w-auto md:border-l md:border-accent/20 md:pl-5">
+            <p className="flex items-center gap-1.5 font-semibold text-accent">
+              <SidebarSectionIcon section="Agents" /> Agents <span aria-hidden="true" className="text-accent/50">/</span> Your Context
+            </p>
+            <p className="text-text-secondary">Link each pull request to its issue.</p>
+          </div>
+          <div aria-hidden="true" className="ml-auto flex items-center gap-4 font-medium">
             <span className="hidden rounded-lg border border-accent/25 px-3 py-2 sm:block"><Funnel size={18} /></span>
             <span className="hidden items-center gap-2 rounded-lg border border-accent/25 px-3 py-2 sm:flex"><Upload size={18} /> Share</span>
             <Ellipsis />

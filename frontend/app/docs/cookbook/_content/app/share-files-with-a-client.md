@@ -6,7 +6,7 @@ title: Share files with a client
 description: Send someone outside the workspace an expiring download link to a file, see which links are active, and revoke a link before it expires.
 ---
 
-Give someone without a Filestor account a link that downloads one file, for as long as you choose. Links are made in the file's Share dialog, on its **Share link** tab; every active link you made is also listed on **Settings → Account**, card **Public links**.
+Give someone without a Filestor account a link that downloads one file, for as long as you choose. Links are made in the file's Share dialog, on its **Share link** tab; every active link you made is also listed under **Files → public links**.
 
 ## Decide first
 
@@ -46,7 +46,7 @@ Give someone without a Filestor account a link that downloads one file, for as l
 - Under **Active links** on the same tab, the new link is listed as `Link` and the first characters of its token, with its expiry and download count, such as `Expires … · 0 downloads`.
 - Open the link in a private browser window: the page shows the file with **Download**, and the download count goes up once you download it.
 - In Explorer's **Table** view, the file's **Shared** column says `1 link`.
-- **Settings → Account → Public links** lists the link as a **Share link** with the file's path. Owners and admins see every member's links there, including those of people who have left.
+- **Files → public links** lists the link as a **Share link** with the file's path. Owners and admins see every member's links there, including those of people who have left.
 
 ## If something goes wrong
 
@@ -69,7 +69,7 @@ Revoke a link as soon as the client doesn't need it, or if it went to the wrong 
 
 Before replacing a file with private material, [check all links on the destination](/docs/sharing). If you need to keep working while an earlier download URL may still work, start a separate private file.
 
-Or revoke it from **Settings → Account → Public links**, which works even when the file was deleted or the workspace's billing has lapsed. You can revoke links you created; owners and admins can revoke anyone's. **Revoke** appears only on the links you may revoke.
+Or revoke it from **Files → public links**, which works even when the workspace's billing has lapsed. Deleting the file revokes its links automatically. You can revoke links you created; owners and admins can revoke anyone's. **Revoke** appears only on the links you may revoke.
 
 ## Next
 

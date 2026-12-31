@@ -227,7 +227,7 @@ graph TD
       <P>
         Kanban notes are Markdown-backed boards. Filestor stores them under <UiPath>Boards/</UiPath>
         so they stay portable with the rest of your notes. They are separate from the
-        <UiPath>Board</UiPath> section, which holds issues.
+        <UiPath>Boards</UiPath> section, which holds issues.
       </P>
       <GuideList>
         <li>Under <UiPath>Notes</UiPath>, select a vault, then right-click its name or press <Code>Shift+F10</Code> with the name focused.</li>

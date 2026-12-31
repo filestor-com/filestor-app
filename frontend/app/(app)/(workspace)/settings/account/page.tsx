@@ -8,12 +8,9 @@ import { AUTH_ENABLED, useAppSession } from "@/lib/auth-client";
 import { useAccountSecurity } from "@/components/account/use-account-security";
 import { formatDate } from "@/lib/format";
 import { MfaDialog } from "@/components/account/mfa-dialog";
-import { ActionApprovalsCard } from "@/components/account/action-approvals-card";
-import { useActionApprovals } from "@/components/account/use-action-approvals";
-import { ApiTokensCard } from "@/components/account/api-tokens-card";
+import { API_TOKENS_ANCHOR, API_TOKENS_SETTINGS_PATH } from "@/lib/settings-sections";
 import { ThemeCard } from "@/components/account/theme-card";
 import { PageHeader } from "@/components/shell/page-header";
-import { PublicLinksCard } from "@/components/account/public-links-card";
 
 export default function AccountPage() {
   const router = useRouter();
@@ -21,19 +18,24 @@ export default function AccountPage() {
   const [mfaDialog, setMfaDialog] = useState<null | "enable" | "disable" | "regenerate">(null);
   const security = useAccountSecurity(session?.user?.id ?? null, session?.session?.id ?? null);
   const { hasCredentialAccount } = security;
-  const approvals = useActionApprovals();
   const accountKey = session?.user?.id;
-  // The sections above the API tokens card have rendered their final layout:
-  // the credential check (password section) and the approvals list both
-  // answered, successfully or not. A `#api-tokens` arrival keeps the card in
-  // view until then.
-  const sectionsAboveTokensSettled = hasCredentialAccount !== null && !approvals.loading;
-
   // The dev auth bypass has no Better Auth session for this page. Signed-out
   // visitors never get here: the workspace shell sends them to login first
   // (docs/design/ui-refresh.md Appendix A, Session).
   useEffect(() => {
-    if (!AUTH_ENABLED) router.replace(HOME_PATH);
+    if (!AUTH_ENABLED) {
+      router.replace(HOME_PATH);
+      return;
+    }
+    // Fragments never reach the server, including on the old /account redirect.
+    const forwardTokenLink = () => {
+      if (window.location.hash === `#${API_TOKENS_ANCHOR}`) {
+        router.replace(API_TOKENS_SETTINGS_PATH + window.location.search + window.location.hash);
+      }
+    };
+    forwardTokenLink();
+    window.addEventListener("hashchange", forwardTokenLink);
+    return () => window.removeEventListener("hashchange", forwardTokenLink);
   }, [router]);
 
   if (isPending || !session?.user) {
@@ -144,21 +146,12 @@ export default function AccountPage() {
 
       {hasCredentialAccount && <ChangePasswordSection key={accountKey} security={security} />}
 
-      {AUTH_ENABLED && <ActionApprovalsCard model={approvals} />}
-
-      {AUTH_ENABLED && <ApiTokensCard owner={{ userId: user.id, sessionId: session.session?.id ?? null, activeOrganizationId: session.session?.activeOrganizationId ?? null }} arrivalSettled={sectionsAboveTokensSettled} />}
-
       {hasCredentialAccount === false && (
         <section className="rounded-[var(--radius-panel)] border border-dashed border-border bg-bg-secondary/50 px-6 py-5 text-sm text-text-secondary">
           You signed in with a connected provider (Google), so password changes are handled on that provider's account
           page. Manage your sign-in there.
         </section>
       )}
-
-      {/* Below the API tokens card, so a `#api-tokens` arrival never moves
-          when this list loads. Keyed by identity: another user or workspace
-          starts with a fresh list and no carried-over notices. */}
-      {AUTH_ENABLED && <PublicLinksCard key={`${user.id}:${session.session?.activeOrganizationId ?? ""}`} />}
     </div>
   );
 }

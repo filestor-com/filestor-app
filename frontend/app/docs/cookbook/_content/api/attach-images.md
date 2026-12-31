@@ -35,7 +35,7 @@ The app shows each such reference as the image, read with the viewer's own acces
 
 ## Before you start
 
-- A token with `boards:write` to upload and delete, and `boards:read` to check and download: the **Board agent** preset, with the **editor** role or higher. See [Create an API token](/docs/cookbook/api/create-a-token).
+- A token with `boards:write` to upload and delete, and `boards:read` to check and download: the **Board agent** template, with the **editor** role or higher. See [Create an API token](/docs/cookbook/api/create-a-token).
 - The board's and the issue's IDs: [Create a board](/docs/cookbook/api/create-a-board), step 3, and [Update issues](/docs/cookbook/api/update-issues), step 1.
 - `curl`, `jq`, `uuidgen` and `sha256sum` (on macOS, `shasum -a 256`).
 
@@ -171,7 +171,7 @@ Read the image's status (step 2): `ready` after an upload, `404 BOARD_ASSET_NOT_
 | `404 BOARD_ASSET_NOT_FOUND` | No such image on this issue, or it was deleted | Check the issue and image IDs |
 | `409 BOARD_ISSUE_ARCHIVED`, `409 BOARD_ARCHIVED` | The issue or board is archived | Restore it first: [Archive issues](/docs/cookbook/api/archive-issues) |
 | `403 BOARD_FORBIDDEN` | Your role is viewer | Ask an admin for the editor role |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` | Create a token with the **Board agent** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:write` | Create a token with the **Board agent** template |
 
 ## Next
 

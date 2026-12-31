@@ -72,15 +72,19 @@ export function DriveLabel({ name, provider }: { name: string; provider: string 
   );
 }
 
-/** Standalone drive links use a separate keyboard-accessible disclosure. */
-export function StorageRow({ name, provider, current, disclosure, dragOver, link }: {
-  name: string;
-  provider: string;
+type SidebarRowProps = {
   current: boolean;
   disclosure?: { label: string; expanded: boolean; controls?: string; toggle: () => void };
   dragOver?: boolean;
   link: Pick<ComponentProps<typeof Link>, "href" | "aria-label" | "onClick" | "onContextMenu" | "onKeyDown">;
-}) {
+};
+
+export function StorageRow({ name, provider, ...props }: SidebarRowProps & { name: string; provider: string }) {
+  return <SidebarRow {...props}><DriveLabel name={name} provider={provider} /></SidebarRow>;
+}
+
+/** Both drive and sharing rows keep disclosure separate from navigation. */
+export function SidebarRow({ current, disclosure, dragOver, link, children }: SidebarRowProps & { children: ReactNode }) {
   return (
     <div className={cx(row, "pr-2", rowState(current, dragOver))} style={indent(0)}>
       {disclosure ? (
@@ -101,7 +105,7 @@ export function StorageRow({ name, provider, current, disclosure, dragOver, link
         aria-current={current ? "page" : undefined}
         className={cx("flex min-w-0 flex-1 items-center gap-1.5 rounded-[var(--radius-button)] py-1 max-md:min-h-11", focusRing)}
       >
-        <DriveLabel name={name} provider={provider} />
+        {children}
       </Link>
     </div>
   );

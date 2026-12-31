@@ -6,20 +6,17 @@ import { canManageMembers, canManageRoots, canReadAuditLog } from "./permissions
  * search palette's "Go to a Settings section" actions reuse (§ 5.5). Pure —
  * no React, no data access — so server redirect pages can import it too.
  *
- * Visibility is a UI hint over the signed-in user's active-workspace role and
- * platform flag; every page and API still enforces its own authority.
+ * Visibility is a UI hint over the signed-in user's active-workspace role; every page and API still enforces its own authority.
  */
 
-export type SettingsSectionId = "account" | "organization" | "storage" | "publishing" | "integrations" | "billing" | "audit-log" | "admin";
+export type SettingsSectionId = "account" | "api-tokens" | "organization" | "storage" | "publishing" | "integrations" | "billing" | "audit-log";
 
 /** What a section's visibility depends on. `role` is
  *  `effectiveWorkspaceRole(useAppSession())`: the looked-up active-workspace
  *  role, or null until it resolves, which fails closed
- *  (docs/design/role-resolved-least-privilege.md); `isAppAdmin` is
- *  `isAppAdminUser(session.user)`. */
+ *  (docs/design/role-resolved-least-privilege.md). */
 export interface SettingsAccess {
   readonly role: string | null | undefined;
-  readonly isAppAdmin: boolean;
 }
 
 export interface SettingsSection {
@@ -37,6 +34,7 @@ const everyone = () => true;
 /** In navigation order. */
 const SECTIONS: SettingsSection[] = [
   { id: "account", label: "Account", href: "/settings/account", legacyPath: "/account", visible: everyone },
+  { id: "api-tokens", label: "API Tokens", href: "/settings/api-tokens", legacyPath: null, visible: everyone },
   { id: "organization", label: "Organization", href: "/settings/organization", legacyPath: "/organization", visible: everyone },
   // Storage and Billing are manager surfaces; viewers and editors would only
   // reach a "your admin manages this" message (as the account menu decided).
@@ -50,18 +48,18 @@ const SECTIONS: SettingsSection[] = [
   { id: "integrations", label: "Integrations", href: "/settings/integrations", legacyPath: null, visible: ({ role }) => canManageMembers(role) },
   { id: "billing", label: "Billing", href: "/settings/billing", legacyPath: "/billing", visible: ({ role }) => canManageMembers(role) },
   { id: "audit-log", label: "Audit log", href: "/settings/audit-log", legacyPath: "/audit", visible: ({ role }) => canReadAuditLog(role) },
-  { id: "admin", label: "Admin", href: "/settings/admin", legacyPath: "/admin", visible: ({ isAppAdmin }) => isAppAdmin },
 ];
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = Object.freeze(SECTIONS.map((section) => Object.freeze(section)));
 
-/** Where `/settings` itself lands (the `next.config.ts` redirect): the one
- *  section every signed-in user has. */
+/** Where `/settings` itself lands (the `next.config.ts` redirect): the default
+ *  section for every signed-in user. */
 export const SETTINGS_LANDING_PATH = "/settings/account";
 
-/** The API tokens card's anchor on Settings → Account, and the destination of
+/** The token card's anchor (also used by legacy Account links), and the destination of
  *  the "Return to API tokens" links on the token review and approval pages. */
 export const API_TOKENS_ANCHOR = "api-tokens";
-export const API_TOKENS_SETTINGS_PATH = `/settings/account#${API_TOKENS_ANCHOR}`;
+export const API_TOKENS_SETTINGS_PATH = settingsSection("api-tokens").href;
+export const API_TOKENS_RETURN_PATH = `${API_TOKENS_SETTINGS_PATH}#${API_TOKENS_ANCHOR}`;
 
 /** The Add storage card on Settings → Storage, where the sidebar's "Add
  *  storage volume" leads (docs/design/ui-refresh.md § 4.2). */

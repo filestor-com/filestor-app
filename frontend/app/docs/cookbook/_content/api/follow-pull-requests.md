@@ -44,7 +44,7 @@ Importing GitHub issues was removed: no new `import_once` or `continuous` bindin
 ## Before you start
 
 - To read pull requests: a token with `boards:read`, and any role that can read the board.
-- To read linked repositories, hide and preview: also `boards:manage`, and the **admin** or **owner** role. The **Board manager** preset has both scopes. See [Create an API token](/docs/cookbook/api/create-a-token).
+- To read linked repositories, hide and preview: also `boards:manage`, and the **admin** or **owner** role. The **Board manager** template has both scopes. See [Create an API token](/docs/cookbook/api/create-a-token).
 - GitHub connected to the workspace, in **Settings → Integrations**.
 - The board's ID ([Create a board](/docs/cookbook/api/create-a-board), step 3) and the issue's ([Update issues](/docs/cookbook/api/update-issues), step 1).
 - `curl`, `jq` and `uuidgen`.
@@ -151,7 +151,7 @@ Read the issue's pull requests again (step 2): a pull request whose branch names
 | `503 BOARD_GITHUB_UNAVAILABLE` | GitHub didn't answer | Try again shortly |
 | `410 BOARD_GITHUB_IMPORT_REMOVED` | The operation went with GitHub imports: pausing or resuming sync, reading an imported issue's GitHub source or comments, or hiding a GitHub comment | Read the issue's pull requests (step 2) instead |
 | `403 BOARD_FORBIDDEN` | Linked repositories and hiding need the admin or owner role | Ask an admin |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:manage` (or `boards:read`) | Create a token with the **Board manager** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:manage` (or `boards:read`) | Create a token with the **Board manager** template |
 
 ## Next
 

@@ -16,7 +16,7 @@ const DEFAULT_TEMPLATE: PublishTemplate = {
 /**
  * Whose publishing settings these are: the signed-in user (the handle,
  * template and custom domain are theirs) and the active workspace (the
- * published-pages list is per workspace). The manager is keyed by it, so a
+ * shared publishing query is per workspace). The manager is keyed by it, so a
  * change of identity starts from a fresh load and an earlier identity's
  * settings, drafts or late answers never show. A role-only change keeps it.
  */
@@ -51,9 +51,6 @@ export function usePublishManagement() {
   const [siteTitleInput, setSiteTitleInput] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [domainBusy, setDomainBusy] = useState<"save" | "verify" | null>(null);
-  /** Pages whose unpublish is in flight: a second request for one is a no-op. */
-  const revokingRef = useRef(new Set<string>());
-  const [revoking, setRevoking] = useState<ReadonlySet<string>>(() => new Set());
   /** The profile last shown, to tell an untouched field from a draft. */
   const applied = useRef<PublishProfileResponse | null>(null);
 
@@ -90,13 +87,9 @@ export function usePublishManagement() {
   const noWorkspace = !!session?.user?.id && !session?.session?.activeOrganizationId;
   const loading = !noWorkspace && live.status === "loading" && !live.profile;
   const loadFailed = live.status === "error";
-  /** The list is shown from an earlier read: its last refresh failed, so
-   *  its URLs may be out of date (e.g. after a domain change). */
-  const pagesStale = live.status === "ready" && live.error !== null;
-
   const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong");
   // The save stands; only the page list behind it is out of date (its URLs
-  // follow the handle and domain), and the list says so with Retry.
+  // follow the handle and domain). Notes offers Retry on the list.
   const saved = (text: string, pagesRefreshed: boolean) =>
     pagesRefreshed ? text : `${text}, but your page links couldn't be refreshed`;
 
@@ -172,22 +165,6 @@ export function usePublishManagement() {
     }
   };
 
-  const revoke = async (id: string) => {
-    if (revokingRef.current.has(id)) return;
-    revokingRef.current.add(id);
-    setRevoking(new Set(revokingRef.current));
-    try {
-      // Drops the page from the shared list at once, then refetches it.
-      await publish.revoke(id);
-    } catch (e) {
-      setMsg(errMsg(e));
-    } finally {
-      revokingRef.current.delete(id);
-      setRevoking(new Set(revokingRef.current));
-    }
-  };
-
-  const livePages = live.pages;
   const domainStatus = !customDomain ? null : customDomainRoutable ? "active" : customDomainVerifiedAt ? "routing" : "verification";
   return {
     loading, slug, slugInput, setSlugInput, customDomain, customDomainVerifiedAt, customDomainInput,
@@ -196,7 +173,7 @@ export function usePublishManagement() {
     msg: msg ?? (loadFailed ? "Couldn't load your publishing settings. Refresh to try again." : null),
     siteTitleInput, setSiteTitleInput, saveSiteTitle,
     domainBusy, saveSlug, patch, saveCustomDomain, verifyCustomDomain, refreshCustomDomainRouting,
-    revoke, revoking, livePages, domainStatus, noWorkspace, pagesStale, refreshPages: live.refetch,
+    domainStatus, noWorkspace,
     /** Commands wait for the workspace role, as the shared actions do. */
     canMutate: publish.ready,
   };

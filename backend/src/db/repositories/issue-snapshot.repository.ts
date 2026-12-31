@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { closeSync, openSync, readSync } from "node:fs";
+import { verifySnapshot } from "./verify-snapshot";
 import { BOARD_STATE_CODES, BOARD_STATE_LABELS, BOARD_STATES_MAX } from "@filestor/shared/boards";
 import type { SnapshotSchema } from "../../services/r2-snapshot-store";
 import { ticketPaths } from "@filestor/shared/ticket-tree";
@@ -154,28 +154,6 @@ export class IssueSnapshotSchema implements SnapshotSchema {
   }
 
   verify(file: string, id: string): { ok: boolean } {
-    let db: Database | undefined;
-    try {
-      const fd = openSync(file, "r");
-      try {
-        const header = Buffer.alloc(16);
-        if (readSync(fd, header, 0, 16, 0) !== 16 || header.toString("latin1") !== "SQLite format 3\0") return { ok: false };
-      } finally {
-        closeSync(fd);
-      }
-      db = this.open(file, { readonly: true });
-      const app = db.query("PRAGMA application_id").get() as { application_id: bigint };
-      const version = db.query("PRAGMA user_version").get() as { user_version: bigint };
-      const expected = this.digests.get(Number(version.user_version));
-      if (Number(app.application_id) !== APPLICATION_ID || !expected || this.digest(db) !== expected) return { ok: false };
-      const check = db.query("PRAGMA quick_check(1)").get() as { quick_check: string } | null;
-      if (check?.quick_check !== "ok") return { ok: false };
-      this.assertInvariants(db, id);
-      return { ok: true };
-    } catch {
-      return { ok: false };
-    } finally {
-      db?.close();
-    }
+    return verifySnapshot(file, this.open, APPLICATION_ID, this.digests, this.digest, db => this.assertInvariants(db, id));
   }
 }

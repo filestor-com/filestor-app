@@ -162,5 +162,5 @@ export interface ApiTokenIntentCryptoPort {
   generateCorrelation(): EphemeralApiTokenCorrelation;
   hashCorrelation(value: unknown): string | null;
   verifyCorrelation(value: unknown, storedHash: unknown): boolean;
-  hashSelection(selection: ApiTokenMintSelection): string;
+  hashSelection(selection: ApiTokenMintSelection, context?: string): string;
 }

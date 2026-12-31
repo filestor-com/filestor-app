@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useRouter } from "next/navigation";
 import { useShallow } from "zustand/react/shallow";
 import { relativeToRoot, storageBasename } from "@filestor/shared/paths";
+import { APP_ADMIN_PATH, canOpenAppAdmin } from "@/lib/app-admin";
 import { useAppSession } from "@/lib/auth-client";
 import { canEditFiles, effectiveWorkspaceRole } from "@/lib/permissions";
 import {
@@ -56,6 +57,7 @@ export type PaletteOption =
   | { key: "action:new-note"; type: "new-note"; label: string; detail: string }
   | { key: "action:upload"; type: "upload"; label: string; detail: string }
   | { key: string; type: "vault"; root: StorageRoot; label: string; detail: string }
+  | { key: "app-admin"; type: "app-admin"; href: string; label: string; detail: string }
   | { key: `settings:${string}`; type: "settings"; href: string; label: string; detail: string };
 
 export interface PaletteGroup {
@@ -118,10 +120,10 @@ function usePaletteContext(origin: SearchPaletteOrigin, roots: StorageRoot[], ro
   return { context: explorerWaiting ? { kind: "none" } : context, waiting: explorerWaiting || (hasPageContext && !rootsLoaded) };
 }
 
-/** Whether every word of `term` starts a word of "<section label> settings",
+/** Whether every word of `term` starts a word of an action label,
  *  so "aud", "log" and "settings" find Audit log, and "p" finds nothing. */
-function matchesSettingsSection(term: string, label: string): boolean {
-  const words = `${label} settings`.toLowerCase().split(/\s+/);
+function matchesAction(term: string, label: string): boolean {
+  const words = label.toLowerCase().split(/\s+/);
   const typed = term.toLowerCase().split(/\s+/).filter(Boolean);
   return typed.length > 0 && typed.every((part) => words.some((word) => word.startsWith(part)));
 }
@@ -163,6 +165,7 @@ export function useSearchPalette({ origin, onClose, initialTerm = "", scopeToPag
   const { context: pageContext, waiting } = usePaletteContext(origin, roots, rootsLoaded);
   const canEdit = canEditFiles(identity.role) && !waiting;
   // The same permission-filtered list as the Settings navigation (§ 5.5).
+  const showAppAdmin = canOpenAppAdmin(appSession);
   const { sections: settingsSections } = useSettingsSections();
   const createEntry = useCreateEntry();
   const files = useFileActions();
@@ -315,7 +318,7 @@ export function useSearchPalette({ origin, onClose, initialTerm = "", scopeToPag
     // Settings sections the user may use, when what they typed names one.
     // These don't depend on the folder, so they stay while it's unavailable.
     for (const section of settingsSections) {
-      if (!matchesSettingsSection(trimmed, section.label)) continue;
+      if (!matchesAction(trimmed, `${section.label} settings`)) continue;
       actions.push({
         key: `settings:${section.id}` as const,
         type: "settings",
@@ -324,9 +327,12 @@ export function useSearchPalette({ origin, onClose, initialTerm = "", scopeToPag
         detail: "Go to this Settings section",
       });
     }
+    if (showAppAdmin && matchesAction(trimmed, "App Admin")) {
+      actions.push({ key: "app-admin", type: "app-admin", href: APP_ADMIN_PATH, label: "App Admin", detail: "Manage platform operations" });
+    }
     if (actions.length > 0) list.push({ id: "actions", label: "Actions", options: actions });
     return list;
-  }, [choosingVault, pendingNoteName, roots, hits, boardHits, canEdit, trimmed, blocked, context, settingsSections]);
+  }, [choosingVault, pendingNoteName, roots, hits, boardHits, canEdit, trimmed, blocked, context, settingsSections, showAppAdmin]);
 
   const options = useMemo(() => groups.flatMap((group) => group.options), [groups]);
   // The active option follows its key, so results arriving under it never
@@ -462,6 +468,7 @@ export function useSearchPalette({ origin, onClose, initialTerm = "", scopeToPag
       case "board":
       case "issue":
       case "more-issues":
+      case "app-admin":
       case "settings": {
         router.push(option.href);
         onClose();

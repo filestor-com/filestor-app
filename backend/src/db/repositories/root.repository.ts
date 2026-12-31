@@ -71,9 +71,11 @@ export class DrizzleRootRepository implements RootRepository {
   async occupancy(id: string, organizationId: string): Promise<RootOccupancy | null> {
     const [row] = await this.db.select({
       boards: sql<boolean>`exists(select 1 from board where organization_id = ${organizationId} and root_id = ${id})`,
+      context: sql<boolean>`exists(select 1 from agent_context_storage where organization_id = ${organizationId} and root_id = ${id}) or exists(select 1 from team_context where organization_id = ${organizationId} and root_id = ${id})`,
       issues: sql<boolean>`exists(select 1 from issue_database where organization_id = ${organizationId} and root_id = ${id})`,
     }).from(rootTable).where(and(eq(rootTable.id, id), eq(rootTable.organizationId, organizationId)));
     if (row?.boards) return "in_use_by_boards";
+    if (row?.context) return "in_use_by_agent_context";
     return row?.issues ? "in_use_by_issue_databases" : null;
   }
 
@@ -83,11 +85,16 @@ export class DrizzleRootRepository implements RootRepository {
       .where(and(eq(rootTable.agentId, agentId), eq(rootTable.organizationId, organizationId)));
   }
 
-  async setReadMode(id: string, organizationId: string, mode: RootReadMode): Promise<void> {
-    await this.db
-      .update(rootTable)
-      .set({ readMode: mode })
-      .where(and(eq(rootTable.id, id), eq(rootTable.organizationId, organizationId)));
+  async setReadMode(id: string, organizationId: string, mode: RootReadMode): Promise<void | "team_context"> {
+    return this.db.transaction(async tx => {
+      const target = and(eq(rootTable.id, id), eq(rootTable.organizationId, organizationId));
+      await tx.select({ id: rootTable.id }).from(rootTable).where(target).for("update");
+      if (mode === "restricted") {
+        const held = await tx.execute(sql`select 1 from team_context where organization_id = ${organizationId} and root_id = ${id}`);
+        if (held.rows.length) return "team_context" as const;
+      }
+      await tx.update(rootTable).set({ readMode: mode }).where(target);
+    });
   }
 }
 
@@ -124,6 +131,7 @@ function rootConflict(error: unknown): RootOccupancy | null {
   for (let depth = 0; depth < 5 && current && typeof current === "object"; depth++) {
     const candidate = current as { code?: string; constraint?: string; cause?: unknown };
     if (candidate.code === "23503") {
+      if (candidate.constraint === "agent_context_root_fkey" || candidate.constraint === "team_context_root_fkey") return "in_use_by_agent_context";
       if (candidate.constraint === "board_root_id_fkey") return "in_use_by_boards";
       if (candidate.constraint === "issue_database_root_fkey") return "in_use_by_issue_databases";
     }

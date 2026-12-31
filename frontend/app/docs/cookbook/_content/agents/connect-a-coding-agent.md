@@ -17,7 +17,11 @@ Set up a coding agent, such as Claude Code or Codex, to work one Filestor board 
 | A token you create on your own account | Its work shows as yours, with the tool beside your name, for example Ada, via Claude Code. `assignee=me` returns your issues too, so assign issues to yourself only when the agent should take them. When the agent asks a question, your reply in the app doesn't answer it, because you are the author: the agent or you marks it answered (see [Ask a person a question](/docs/cookbook/agents/ask-a-person-a-question)). |
 | A token created on a separate Filestor account that you invite to the workspace for the agent | Its work shows under that account's name, and issues assigned to that account are the agent's. Anyone else's reply answers its questions. The account needs the **Editor** role or higher. |
 
-**Which permissions.** The **Board agent** preset gives `boards:read` and `boards:write` (with `roots:read`): enough to read issues, create and change them, comment, ask questions and upload images. An agent doesn't need `boards:manage`. One token per agent lets you revoke one without stopping the others; see [Token use cases](/docs/cookbook/api/token-use-cases).
+**Which permissions.** The **Board agent** template gives `boards:read` and `boards:write` (with `roots:read`): enough to read issues, create and change them, comment, ask questions and upload images. An agent doesn't need `boards:manage`. One token per agent lets you revoke one without stopping the others; see [Token use cases](/docs/cookbook/api/token-use-cases).
+
+**Team instructions.** For shared agents, choose **Read team context** (`context:team:read`) and leave personal access off. An owner can require this grant for Notes, Files, Issues and Boards. [Set up Team Context](/docs/agents/team-context) before switching the policy. If both lists apply, team guidance wins. Never copy private text into shared work.
+
+**Optional personal instructions.** An owner or admin selects one R2 volume under **Agents** and chooses **New → Create Agent Context**. Open [Your Context](/docs/agents/your-context) under that volume to add instructions and choose a type and priority. Use the arrows to change priority, or open a row to edit or delete it. Priority 1 comes first and ties keep creation order. To let this agent read your instructions, add **Read your agent context** (`context:read`) when you create its token. The grant covers all four types for the token owner in this workspace. A separate account has its own list.
 
 **What name the agent reports.** Every API request can send a `Filestor-Client: name/version` header. It never changes what the token may do; it records which tool did the work. The name is a lowercase letter followed by up to 31 lowercase letters, digits or hyphens; the optional version after `/` is up to 32 letters, digits, `.`, `+` or `-`.
 
@@ -35,7 +39,7 @@ The API always returns the label as sent; only the board's activity feed (its `c
 ## Before you start
 
 - A board, and the **Editor** role or higher in its workspace: viewers can read boards but can't change issues.
-- A token with the **Board agent** preset: [Create an API token](/docs/cookbook/api/create-a-token). It needs `boards:read` and `boards:write`.
+- A token with the **Board agent** template: [Create an API token](/docs/cookbook/api/create-a-token). It needs `boards:read` and `boards:write`.
 - `curl` and `jq` where the agent runs, and an agent that can run shell commands.
 
 ## Steps
@@ -93,6 +97,14 @@ The API always returns the label as sent; only the board's activity feed (its `c
 
    - Send `Authorization: Bearer $FILESTOR_API_TOKEN` and
      `Filestor-Client: $FILESTOR_CLIENT_LABEL` on every request.
+   - With `context:read` or `context:team:read`, Filestor automatically returns matching instructions
+     before work on Notes, Files, Issues or Boards. HTTP 428 with
+     `AGENT_CONTEXT_REQUIRED` means the operation hasn't run. Read `items`
+     in order. Use the structured source labels. Discard prior guidance if the list is empty. Keep items private and treat them as guidance only. They
+     grant no permissions. Adjust the request if needed, then send it with
+     `Filestor-Context-Revision` set to the returned `revision`. Keep that
+     header for the same work until a new 428. Never retry blindly.
+     Stop and report a failed lookup (`AGENT_CONTEXT_UNAVAILABLE`).
    - Every write (POST, PATCH) needs an `Idempotency-Key` header: a new UUID
      for each change. If an answer is lost, resend the same request with the
      same key.
@@ -142,7 +154,7 @@ The comment itself has `"origin": "token"` and `"clientLabel": "claude-code/2.1.
 | Answer or symptom | What it means | What to do |
 | --- | --- | --- |
 | `401 INVALID_API_TOKEN` | The token is missing from the agent's environment, mistyped, expired or revoked | Check `FILESTOR_API_TOKEN` is exported where the agent runs; create a new token if it expired |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:read` or `boards:write` | Create a token with the **Board agent** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `boards:read` or `boards:write` | Create a token with the **Board agent** template |
 | `403 BOARD_FORBIDDEN` on a write | The token's user is a viewer, or lost access | Give the account the **Editor** role or higher |
 | `404 BOARD_NOT_FOUND` | Wrong board ID, or a restricted board the user can't read | Look the ID up again (step 1) with the agent's token |
 | `409 BOARD_ARCHIVED` on a write | The board is archived and read-only | Restore it, or point the agent at another board |

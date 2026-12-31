@@ -1,3 +1,4 @@
+import { captureFileTargets } from "../middleware/agent-context-delivery";
 import type { ApiTokenRoutePolicy } from "../services/api-token-access-policy.service";
 // Version-history file controllers (R2/S3 only — agent-backed roots
 // report `supported: false` or 400 via the service's domain errors).
@@ -27,7 +28,7 @@ const TOKEN_READ = { detail: { "x-filestor-api-token": {
 } satisfies ApiTokenRoutePolicy } };
 
 // Explicit C/2 policy; existing domain authorization still runs in the service.
-const TOKEN_WRITE = { detail: { "x-filestor-api-token": {
+const TOKEN_WRITE = { transform: captureFileTargets, detail: { "x-filestor-api-token": {
   mode: "workspace", scopes: ["files:write"], permission: { files: ["write"] },
   billing: "strict", humanProof: "not-required",
 } satisfies ApiTokenRoutePolicy } };

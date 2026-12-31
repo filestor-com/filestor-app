@@ -54,6 +54,11 @@ export class ApiTokenManagementHttp {
   private address(request: Request) { return trustedApiTokenAddress(request); }
   private flowCookie(state: ApiTokenFlowState) { return apiTokenFlowCookie(this.crypto.signFlow(state), this.options.production); }
   private cleared() { return [apiTokenFlowCookie("", this.options.production), clearApiTokenCorrelationCookie(this.options.production)]; }
+  contextMode(request: Request, organizationId: string) { return apiTokenHttpOperation(async () => {
+    this.readOrigin(request);
+    const actor = await resolveApiTokenSessionUser(request, this.auth);
+    return json({ mode: await this.management.contextMode(actor.userId, organizationId) });
+  }); }
   list(request: Request, query: { limit?: number; cursor?: string }) { return apiTokenHttpOperation(async () => {
     this.readOrigin(request); const actor = await resolveApiTokenSessionUser(request, this.auth);
     const result = await this.management.list(actor.userId, { limit: query.limit, after: this.crypto.readCursor(actor.userId, query.cursor) });

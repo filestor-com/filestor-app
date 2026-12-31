@@ -6,7 +6,7 @@ title: Manage your API tokens and sessions
 description: List your API tokens across workspaces, find unused or expiring ones, rename or revoke them, and sign out your browser sessions from a script.
 ---
 
-Keep your API tokens tidy from a script: list every token you have in every workspace, find the ones nobody uses or that are about to expire, rename them so their names say where they run, and revoke the ones you no longer need. The same token can also sign out your browser sessions. In the app, tokens are in **Settings → Account**, card **API tokens**; creating a token is only possible there, see [Create an API token](/docs/cookbook/api/create-a-token).
+Keep your API tokens tidy from a script: list every token you have in every workspace, find the ones nobody uses or that are about to expire, rename them so their names say where they run, and revoke the ones you no longer need. The same token can also sign out your browser sessions. In the app, tokens are in **Settings → API Tokens**. To create one, see [Create an API token](/docs/cookbook/api/create-a-token).
 
 ## Decide first
 
@@ -162,7 +162,7 @@ Any workspace role can give a token these; they never reach anyone else's tokens
 
 ## Check that it worked
 
-Run step 2 again. A revoked token now has a `revokedAt`, and a renamed one its new `name`; **Settings → Account → API tokens** shows the same. A call with a revoked token answers `401 INVALID_API_TOKEN`. After signing out, the sessions list no longer has those sessions, and those browsers are signed out of the app.
+Run step 2 again. A revoked token now has a `revokedAt`, and a renamed one its new `name`; **Settings → API Tokens** shows the same. A call with a revoked token answers `401 INVALID_API_TOKEN`. After signing out, the sessions list no longer has those sessions, and those browsers are signed out of the app.
 
 ## If something goes wrong
 

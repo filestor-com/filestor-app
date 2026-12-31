@@ -22,7 +22,8 @@ export interface ApiTokenCompletionInput {
 export interface ApiTokenIssuanceFacts {
   readonly user: { id: string; banned: boolean | null; banExpires: Date | null; mfaRequired: boolean; role: string | null; appRole: string; emailVerified: boolean };
   readonly member: { id: string; userId: string; organizationId: string; role: string };
-  readonly organization: { id: string; stripeCustomerId: string | null; subscriptionStatus: string | null };
+  readonly context?: { databaseId: string; mode: string; policyRevision: string } | null;
+  readonly organization: { metadata?: string | null; id: string; stripeCustomerId: string | null; subscriptionStatus: string | null };
   readonly session: { id: string; userId: string; token: string; createdAt: Date; expiresAt: Date; impersonatedBy: string | null; activeOrganizationId: string | null };
 }
 export interface ApiTokenIssuanceTransactionPort extends AuthProvenanceTransactionPort {

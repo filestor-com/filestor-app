@@ -28,8 +28,9 @@ export default function TroubleshootingGuide() {
       <GuideList>
         <li>Publishing works on Markdown notes backed by cloud storage roots.</li>
         <li>
-          For custom domains, copy the URL from the Published pages list in{" "}
-          <InlineLink href="/settings/publishing">Settings → Publishing</InlineLink> after refreshing status.
+          For custom domains, refresh the status in{" "}
+          <InlineLink href="/settings/publishing">Settings → Publishing</InlineLink>, then copy the URL from{" "}
+          <InlineLink href="/notes/published-pages">Notes → published pages</InlineLink>.
         </li>
         <li>
           For DNS problems, use <InlineLink href="/docs/custom-domains">Custom domains</InlineLink>.

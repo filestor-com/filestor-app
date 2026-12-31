@@ -1,3 +1,4 @@
+import { teamContext } from "../agent-context-schema";
 import { and, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "../schema";
@@ -10,6 +11,13 @@ type AppDb = NodePgDatabase<typeof schema>;
 type Tx = Parameters<Parameters<AppDb["transaction"]>[0]>[0];
 export class DrizzleApiTokenManagementRepository implements ApiTokenManagementReadPort {
   constructor(private readonly db: AppDb) {}
+  async contextFacts(userId: string, organizationId: string) {
+    const [row] = await this.db.select({ metadata: organization.metadata, mode: teamContext.mode })
+      .from(member).innerJoin(organization, eq(member.organizationId, organization.id))
+      .leftJoin(teamContext, eq(teamContext.organizationId, organization.id))
+      .where(and(eq(member.userId, userId), eq(member.organizationId, organizationId))).limit(1);
+    return row ?? null;
+  }
   async memberId(userId: string, organizationId: string) {
     return (await this.db.select({ id: member.id }).from(member).where(and(eq(member.userId, userId), eq(member.organizationId, organizationId))).limit(1))[0]?.id ?? null;
   }
@@ -32,11 +40,13 @@ export class DrizzleApiTokenAdmissionRepository extends DrizzleAuthProvenanceRep
       user: { id: user.id, banned: user.banned, banExpires: user.banExpires, mfaRequired: user.twoFactorEnabled,
         role: user.role, appRole: user.appRole, emailVerified: user.emailVerified },
       member: { id: member.id, userId: member.userId, organizationId: member.organizationId, role: member.role },
-      organization: { id: organization.id, stripeCustomerId: organization.stripeCustomerId, subscriptionStatus: organization.subscriptionStatus },
+      context: { databaseId: teamContext.databaseId, mode: teamContext.mode, policyRevision: teamContext.policyRevision },
+      organization: { metadata: organization.metadata, id: organization.id, stripeCustomerId: organization.stripeCustomerId, subscriptionStatus: organization.subscriptionStatus },
       session: { id: session.id, userId: session.userId, token: session.token, createdAt: session.createdAt,
         expiresAt: session.expiresAt, impersonatedBy: session.impersonatedBy, activeOrganizationId: session.activeOrganizationId },
     }).from(user).innerJoin(member, and(eq(member.id, b.memberId), eq(member.userId, user.id), eq(member.organizationId, b.organizationId)))
-      .innerJoin(organization, eq(organization.id, member.organizationId)).innerJoin(session, and(eq(session.id, b.initialSessionId), eq(session.userId, user.id)))
+      .innerJoin(organization, eq(organization.id, member.organizationId))
+      .leftJoin(teamContext, eq(teamContext.organizationId, organization.id)).innerJoin(session, and(eq(session.id, b.initialSessionId), eq(session.userId, user.id)))
       .where(eq(user.id, b.userId)).limit(1);
     return row ?? null;
   }

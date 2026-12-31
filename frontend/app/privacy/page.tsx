@@ -6,7 +6,7 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Privacy Policy" lastUpdated="May 14, 2026">
+    <LegalPageShell title="Privacy Policy" lastUpdated="December 30, 2026">
       <Section title="1. Introduction">
         <p>
           Mediumworx LLC, doing business as Filestor (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;), operates the
@@ -40,8 +40,12 @@ export default function PrivacyPage() {
           on your behalf; agent enrollment secrets are stored as SHA-256 hashes.
         </p>
         <p>
-          <strong>File Contents:</strong> We do not copy your file contents to our servers for
-          long-term storage. Files remain in your storage providers (R2/S3) or on your agent host.
+          <strong>Support requests</strong> include the name, email address, messages and
+          attachments you submit to support. We store these with your ticket in our application
+          database so we can respond and you can follow the conversation.
+        </p>
+        <p>
+          <strong>Workspace files</strong> remain in your storage providers (R2/S3) or on your agent host.
           Bytes traverse our backend transiently for read/write operations, with bandwidth-optimized
           handoffs (presigned URLs for R2/S3; Cloudflare Tunnel for agents) that move data
           directly between your storage and your browser whenever possible.
@@ -81,9 +85,9 @@ export default function PrivacyPage() {
           through Better Auth with HTTP-only secure cookies.
         </p>
         <p>
-          Customer file contents live in your connected storage — Cloudflare R2 / Amazon S3 buckets
+          Workspace file contents live in your connected storage — Cloudflare R2 / Amazon S3 buckets
           you control, or on agent hosts you operate. We do not maintain long-term copies of your
-          files outside of your storage providers.
+          workspace files outside of your storage providers. We store attachments you send to support with the ticket.
         </p>
         <p>
           We use HTTPS/TLS for all data in transit. Passwords are hashed before storage. Agent

@@ -20,13 +20,13 @@ export const isAttemptActive = (state: string): boolean => ["pending", "first_fa
  * storage shape; D/2–D/4 must prove epoch/factors/final session independently. */
 export class ApiTokenIntentStateMachine {
   static pendingIntent(input: ApiTokenBinding & ApiTokenMintSelection & {
-    id: string; initialSessionId: string; correlationHash: string;
+    id: string; initialSessionId: string; correlationHash: string; context?: string;
   }, now: Date, crypto: ApiTokenIntentCryptoPort, limits: ApiTokenWindowLimits = API_TOKEN_INTENT_LIMITS): ApiTokenIntentRecord {
     if (!isIntentDate(now) || !isIntentId(input.id) || !isIntentHash(input.correlationHash)
       || [input.userId, input.organizationId, input.memberId, input.initialSessionId].some(value => typeof value !== "string" || !value)) throw new ApiTokenIntentError();
     const canonical = prepareApiTokenSelection(input, now);
     if (canonical.name !== input.name || JSON.stringify(canonical.scopes) !== JSON.stringify(input.scopes)) throw new ApiTokenIntentError();
-    const requestHash = crypto.hashSelection(canonical);
+    const requestHash = crypto.hashSelection(canonical, input.context);
     if (!isIntentHash(requestHash)) throw new ApiTokenIntentError();
     return { id: input.id, userId: input.userId, organizationId: input.organizationId, memberId: input.memberId,
       initialSessionId: input.initialSessionId, correlationHash: input.correlationHash, ...canonical, requestHash,

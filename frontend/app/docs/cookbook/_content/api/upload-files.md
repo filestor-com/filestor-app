@@ -27,7 +27,7 @@ R2 and S3 can protect an exact key with a conditional write. A folder check cann
 
 ## Before you start
 
-- Use the **Files read and write** preset with `files:write`, `files:read` and `roots:read`. Your role must be editor, admin or owner. Group grants never let a viewer write. See [Create an API token](/docs/cookbook/api/create-a-token).
+- Use the **Files read and write** template with `files:write`, `files:read` and `roots:read`. Your role must be editor, admin or owner. Group grants never let a viewer write. See [Create an API token](/docs/cookbook/api/create-a-token).
 - Set the full folder path from steps 1–2 in [Browse and download files](/docs/cookbook/api/browse-and-download).
 
   ```sh
@@ -126,7 +126,7 @@ A lost response can leave a complete file in place. After a cancellation, discon
 | `400` | The name isn't allowed, or it's the reserved `.filestor` folder at a root's top | Choose another name |
 | `403` | Your role can't write, or the folder isn't inside one of the workspace's roots | Check your role with `GET /api/principal`, and the folder's path |
 | `503` | The agent behind an agent root is offline or busy | Wait for reconnection, respect `Retry-After` if present and verify the saved bytes before retrying |
-| `403 INSUFFICIENT_SCOPE` | The token lacks `files:write` | Create a token with the **Files read and write** preset |
+| `403 INSUFFICIENT_SCOPE` | The token lacks `files:write` | Create a token with the **Files read and write** template |
 
 ## Next
 

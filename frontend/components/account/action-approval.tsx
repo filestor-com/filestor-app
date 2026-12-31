@@ -3,7 +3,7 @@ import { useState } from "react";
 import { apiTokenActionApprovalPath } from "@filestor/shared/api-tokens";
 import { approvalLiteral } from "@/lib/action-approval-display";
 import { tokenTimestamp } from "@/lib/api-token-ui";
-import { API_TOKENS_SETTINGS_PATH } from "@/lib/settings-sections";
+import { API_TOKENS_RETURN_PATH } from "@/lib/settings-sections";
 import { useActionApproval } from "./use-action-approval";
 import { ActionApprovalSummaryView } from "./action-approval-summary";
 import { ApiTokenReauthForm } from "./api-token-reauth-form";
@@ -46,7 +46,7 @@ export function ActionApproval({ id }: { id: string }) {
     {flow.progress?.phase === "oauth" && <p>Google verification is unfinished. Read status after returning.</p>}
     <button type="button" disabled={model.busy} onClick={() => void model.refresh()}>Read request status</button>
     <p>Deny and revoke requires a working sign-in. Other recovery paths are token self-revocation or owned-token revocation with an authorized token, the password-reset “Revoke all API tokens” choice, or membership removal by a workspace manager.</p>
-    <a href={API_TOKENS_SETTINGS_PATH} className="underline">Return to account and token management</a>
+    <a href={API_TOKENS_RETURN_PATH} className="underline">Return to API tokens</a>
   </main>;
 }
 

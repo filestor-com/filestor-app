@@ -170,6 +170,7 @@ export default function LoginPage() {
             Continue with Google
           </button>
         )}
+        <a href="/support" className="block text-center text-sm text-accent hover:underline">Contact support</a>
       </form>
     </main>
   );

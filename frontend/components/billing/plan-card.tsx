@@ -75,7 +75,7 @@ export function PlanCard({
               {confirmingAction === "upgrade"
                 ? "Your workspace will move to the Team plan and Stripe will invoice the prorated upgrade immediately."
                 : confirmingAction === "downgrade"
-                  ? `Your workspace will stay on Team until ${snapshot.currentPeriodEnd ? formatDayMonthYear(snapshot.currentPeriodEnd) : "the end of your billing period"}, then move to Individual. On per-seat plans, people cannot join while the downgrade is scheduled.`
+                  ? `Your workspace will stay on Team until ${snapshot.currentPeriodEnd ? formatDayMonthYear(snapshot.currentPeriodEnd) : "the end of your billing period"}, then move to Individual. On per-seat plans, people cannot join while the downgrade is scheduled. Team Context will be suspended when the plan changes. Replace tokens that read it to keep working on Notes, Files, Issues and Boards.`
                   : `Your workspace will stay on Team and the scheduled downgrade${snapshot.scheduledDowngradeEffectiveAt ? ` on ${formatDayMonthYear(snapshot.scheduledDowngradeEffectiveAt)}` : ""} will be cancelled.`}
             </p>
             <div className="mt-3 flex gap-2">

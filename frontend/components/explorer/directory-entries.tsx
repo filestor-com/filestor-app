@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleDot, Copy, Lock, SquareKanban, X } from "lucide-react";
+import { CircleDot, Copy, Layers3, Lock, SquareKanban, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/styles";
@@ -87,7 +87,7 @@ export function DirectoryEntries({ label, rows, columns, sortField, sortOrder, o
       <SelectionCheckbox checked={checked} label={`Select ${name}${detail ? " " + detail : ""}`} onChange={toggle}
         className={grid ? "absolute left-1.5 top-1.5 z-10" : undefined} />
     );
-    const DatabaseIcon = type === "Board" ? SquareKanban : type === "Issue database" ? CircleDot : null;
+    const DatabaseIcon = type === "Board" ? SquareKanban : type === "Issue database" ? CircleDot : type === "Agent Context" ? Layers3 : null;
     const icon = DatabaseIcon
       ? <DatabaseIcon size={grid ? 40 : 16} className="shrink-0" aria-hidden="true" />
       : <FileIcon type={type === "Folder" ? "directory" : "file"} mimeType="text/markdown" size={grid ? 40 : 16}
@@ -125,7 +125,7 @@ export function DirectoryEntries({ label, rows, columns, sortField, sortOrder, o
       <tr key={href} {...props}>
         <td className="w-10 py-1 pl-4 pr-1 max-md:pl-2">{checkbox}</td>
         <td className="max-w-0 px-2 py-1">{link}</td>
-        {DatabaseIcon ? (
+        {type === "Agent Context" ? <td className={cx("truncate px-2 py-1 max-md:hidden", secondary)}>{type}</td> : DatabaseIcon ? (
           <>
             <td className={cx("truncate px-2 py-1", secondary)}>{key}</td>
             <td className={cx("px-2 py-1 max-md:hidden", secondary)}>
@@ -138,7 +138,7 @@ export function DirectoryEntries({ label, rows, columns, sortField, sortOrder, o
             <td className={cx("whitespace-nowrap px-2 py-1 text-right", secondary)}>{row.size == null ? "—" : formatSize(row.size)}</td>
           </>
         )}
-        <td className={cx("whitespace-nowrap px-2 py-1 max-md:hidden", secondary)}>{formatDateTime(row.modified)}</td>
+        {type !== "Agent Context" && <td className={cx("whitespace-nowrap px-2 py-1 max-md:hidden", secondary)}>{formatDateTime(row.modified)}</td>}
       </tr>
     );
   };

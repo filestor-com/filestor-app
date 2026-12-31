@@ -51,7 +51,7 @@ export default function BoardCodingAgentsGuide() {
 
       <H3>Step 1. Create a token for the agent</H3>
       <GuideSteps>
-        <li>Open <InlineLink href="/settings/account">Settings → Account</InlineLink> and find the <UiPath>API tokens</UiPath> card.</li>
+        <li>Open <InlineLink href="/settings/api-tokens">Settings → API Tokens</InlineLink>.</li>
         <li>Choose <UiPath>New token preview</UiPath>.</li>
         <li>Under <UiPath>Choose a workspace</UiPath>, pick the workspace that has the board.</li>
         <li>
@@ -59,9 +59,18 @@ export default function BoardCodingAgentsGuide() {
           <Code>claude-code-laptop</Code>.
         </li>
         <li>
-          Under <UiPath>Start from a preset</UiPath>, choose <UiPath>Board agent</UiPath>. It lets the
+          Under <UiPath>Template</UiPath>, choose <UiPath>Board agent</UiPath>. It lets the
           agent read boards and create, change, comment on and assign issues, and nothing else: it
           can&apos;t create boards or touch your files.
+        </li>
+        <li>
+          For shared agents, choose <UiPath>Read team context</UiPath> in a Team workspace.
+          See <InlineLink href="/docs/agents/team-context">Team Context</InlineLink> for setup and precedence.{" "}
+          Optionally select <UiPath>Read your agent context</UiPath> to let the agent read your instructions
+          for all four types in this workspace. An owner or admin chooses one R2 volume under{" "}
+          <InlineLink href="/agents">Agents</InlineLink> and selects <UiPath>New → Create Agent Context</UiPath>.
+          Open <InlineLink href="/agent-context">Your Context</InlineLink> under that volume to manage your private list.
+          Filestor automatically presents matching instructions before board work. A token created by a separate account reads that account&apos;s instructions.
         </li>
         <li>Set the <UiPath>Expiry</UiPath> to cover the work: 30 days by default, at most 90.</li>
         <li>
@@ -182,7 +191,7 @@ export default function BoardCodingAgentsGuide() {
 
       <H2 id="stop">Stop an agent</H2>
       <GuideSteps>
-        <li>Open <InlineLink href="/settings/account">Settings → Account</InlineLink> and find the <UiPath>API tokens</UiPath> card.</li>
+        <li>Open <InlineLink href="/settings/api-tokens">Settings → API Tokens</InlineLink>.</li>
         <li>On the agent&apos;s token, choose <UiPath>Revoke token</UiPath> and confirm.</li>
       </GuideSteps>
       <P>

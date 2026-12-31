@@ -518,6 +518,14 @@ An older file can lose later writes and reuse display numbers. Verify the
 database and ticket IDs before reconciling a missing link. A matching
 display key alone cannot establish lineage.
 
+For Agent Context, stop old backend writers before upgrading. Existing
+instructions remain readable until a manager chooses an R2 volume under
+Agents. Creation transfers those instructions to a private list per member.
+Back up `.filestor/agents/<database-id>/context.sqlite.gz` together with
+the matching Postgres catalog and `FILESTOR_DATA_KEY`. Pause writes during
+the backup. An older object may lack the records the catalog refers to.
+The secret rotation command also rotates the wrapping of personal list keys.
+
 Before restoring, stop every backend replica and set
 `FILESTOR_API_TOKENS_ENABLED=false` in every deployment configuration. A snapshot
 can resurrect revoked credentials. Restore into a freshly initialized database,

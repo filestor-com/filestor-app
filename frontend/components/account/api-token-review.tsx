@@ -1,6 +1,6 @@
 "use client";
 import { API_TOKEN_SCOPE_PRESENTATIONS, tokenTimestamp } from "@/lib/api-token-ui";
-import { API_TOKENS_SETTINGS_PATH } from "@/lib/settings-sections";
+import { API_TOKENS_RETURN_PATH } from "@/lib/settings-sections";
 import { useApiTokenIssuance } from "./use-api-token-issuance";
 import { ApiTokenReauthForm } from "./api-token-reauth-form";
 import { ApiTokenSecretDialog } from "./api-token-secret-dialog";
@@ -29,7 +29,7 @@ function ApiTokenMintReview() {
     {phase === "review" && review?.phase === "oauth" && <p>Google verification is unfinished. Refresh status after returning, or cancel this request before restarting.</p>}
     {phase === "review" && review?.phase === "verified" && <button type="button" disabled={!model.canCreate} onClick={() => void model.create()} className="rounded-lg bg-accent p-3 text-text-on-accent disabled:opacity-50">Create token</button>}
     {!["revealing", "createUnknown", "cancelUnknown", "done"].includes(phase) && <div className="flex flex-wrap gap-4"><button type="button" disabled={model.busy} onClick={() => void model.refresh()}>Refresh verification status</button>{review && <button type="button" disabled={model.busy} onClick={() => void model.cancel()}>Cancel token request</button>}</div>}
-    <a href={API_TOKENS_SETTINGS_PATH} className="underline">Return to API tokens</a>
+    <a href={API_TOKENS_RETURN_PATH} className="underline">Return to API tokens</a>
     <ApiTokenSecretDialog model={model} />
   </main>;
 }

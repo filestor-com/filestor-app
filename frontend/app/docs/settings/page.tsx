@@ -19,6 +19,7 @@ export default function SettingsGuide() {
       <H2 id="everyone">Available to every member</H2>
       <P>
         Open <InlineLink href="/settings/account">Account</InlineLink> for sign-in and security,{" "}
+        <InlineLink href="/settings/api-tokens">API Tokens</InlineLink> to manage access for agents and scripts,{" "}
         <InlineLink href="/settings/organization">Organization</InlineLink> to check membership,
         or <InlineLink href="/settings/publishing">Publishing</InlineLink> for your publishing profile.
       </P>
@@ -29,11 +30,6 @@ export default function SettingsGuide() {
         <InlineLink href="/settings/integrations">Integrations</InlineLink> or{" "}
         <InlineLink href="/settings/billing">Billing</InlineLink>. You can also open the{" "}
         <InlineLink href="/settings/audit-log">Audit log</InlineLink> to review workspace changes.
-      </P>
-      <H2 id="admin">Platform administration</H2>
-      <P>
-        Only Filestor platform administrators see <InlineLink href="/settings/admin">Admin</InlineLink>.
-        It controls agent releases and audit log retention across workspaces.
       </P>
       <GuideContents overview="/docs/settings" />
     </DocsArticle>

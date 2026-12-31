@@ -266,11 +266,17 @@ See [first-run setup](#first-run-setup) for token errors and recovery.
 ### 5. Connect your storage
 
 Open [Settings → Storage](http://localhost:30000/settings/storage) and choose
-a provider under **Add storage**. Boards and issue databases require
+a provider under **Add storage**. Boards, issue databases and Agent Context require
 Cloudflare R2. For files, you can also connect Amazon S3 or use the
 [Filestor agent](docs/agents/linux.md) to serve folders from a computer.
 Follow the [storage guide](http://localhost:30000/docs/storage) for setup
 and access checks.
+
+Under **Agents**, a workspace owner or admin selects an R2 volume, then
+**New → Create Agent Context**. Use **+** to add storage first if needed.
+The workspace has one SQLite database on one volume. Choose a volume the
+intended members can see. Each member’s list stays private.
+Open **Your Context** under that volume to add instructions.
 
 To stop, press Ctrl+C in the app terminal and run
 `docker compose -f db/docker-compose.yaml stop` from the repository root.

@@ -9,7 +9,7 @@ export function useStorageCrumb(section: "board" | "issues", owner: { rootId: st
   const { roots } = useBoardRootOptions();
   const storage = roots.find((root) => root.id === owner?.rootId);
   if (!storage) {
-    return section === "board" ? { name: "Board", href: BOARD_DIRECTORY_PATH } : { name: "Issues", href: "/issues" };
+    return section === "board" ? { name: "Boards", href: BOARD_DIRECTORY_PATH } : { name: "Issues", href: "/issues" };
   }
   const archived = !!owner?.archivedAt;
   return {

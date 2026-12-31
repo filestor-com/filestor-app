@@ -45,7 +45,7 @@ export default function CustomDomainsGuide() {
         <li>Wait for DNS propagation.</li>
         <li>Click <UiPath>Verify DNS</UiPath> in Settings → Publishing once the TXT record resolves.</li>
         <li>After the domain is verified, click <UiPath>Refresh status</UiPath> in the CNAME box to check routing and SSL.</li>
-        <li>Publish a Markdown note and open the custom-domain URL from the Published pages list.</li>
+        <li>Publish a Markdown note and open the custom-domain URL from <InlineLink href="/notes/published-pages">Notes → published pages</InlineLink>.</li>
       </GuideList>
 
       <P>
@@ -71,8 +71,8 @@ export default function CustomDomainsGuide() {
       <P>
         Visitors see this page, not a bare 404, when nothing is published at the URL. The domain may
         be verified while routing is not yet active, or the note slug may not match a currently
-        published page. Refresh status in Settings → Publishing, then copy the URL again from the
-        Published pages list.
+        published page. Refresh status in Settings → Publishing, then copy the URL again from{" "}
+        <InlineLink href="/notes/published-pages">Notes → published pages</InlineLink>.
       </P>
     </DocsArticle>
   );

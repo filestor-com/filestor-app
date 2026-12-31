@@ -15,7 +15,7 @@ import { decryptSecret, encryptSecret } from "../security/secret-crypto";
  * this completes successfully, the operator can remove `FILESTOR_DATA_KEY_PREVIOUS` — all rows are now
  * decryptable under the current key alone.
  *
- * All three column groups (root.r2_secret_access_key, agent.tunnel_key,
+ * The column groups (root.r2_secret_access_key, agent.tunnel_key, agent_context_record.record_key,
  * two_factor.{secret,backup_codes}) hold the same v1 envelope — written by
  * the `encryptedText` customType or, for backup_codes, by the twoFactor
  * plugin's `storeBackupCodes` hook (auth.ts). The rotation script
@@ -60,6 +60,26 @@ export async function rotateAllSecrets(): Promise<{
       if (!fresh) throw new Error(`rotate-secrets: failed to encrypt root ${r.id}`);
       await tx.execute(sql`UPDATE root SET r2_secret_access_key = ${fresh} WHERE id = ${r.id}`);
       rootRowsRotated++;
+    }
+
+    const records = await tx.execute<{ record_id: string; record_key: string }>(
+      sql`SELECT record_id, record_key FROM agent_context_record FOR UPDATE`,
+    );
+    for (const record of records.rows) {
+      const key = decryptSecret(record.record_key);
+      const wrapped = key && encryptSecret(key);
+      if (!wrapped) throw new Error("Failed to rotate Agent Context key");
+      await tx.execute(sql`UPDATE agent_context_record SET record_key = ${wrapped} WHERE record_id = ${record.record_id}`);
+    }
+
+    const teams = await tx.execute<{ record_id: string; record_key: string }>(
+      sql`SELECT record_id, record_key FROM team_context WHERE record_key IS NOT NULL FOR UPDATE`,
+    );
+    for (const record of teams.rows) {
+      const key = decryptSecret(record.record_key);
+      const wrapped = key && encryptSecret(key);
+      if (!wrapped) throw new Error("Failed to rotate Team Context key");
+      await tx.execute(sql`UPDATE team_context SET record_key = ${wrapped} WHERE record_id = ${record.record_id}`);
     }
 
     const agents = await tx.execute<{ id: string; tunnel_key: string | null }>(

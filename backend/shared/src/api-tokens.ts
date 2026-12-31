@@ -14,6 +14,7 @@ export const API_TOKEN_SCOPES = Object.freeze([
   // I1 (docs/design/board-token-scopes.md): Board, decided by the live board tier.
   "boards:read", "boards:write", "boards:manage",
   "issues:read", "issues:write", "issues:manage",
+  "context:read", "context:team:read",
   "account:profile:read", "account:profile:manage", "account:accounts:read",
   "account:sessions:read", "account:sessions:revoke",
   "account:tokens:read", "account:tokens:rename", "account:tokens:revoke",
@@ -83,6 +84,8 @@ export const API_TOKEN_ISSUABLE_WORKSPACE_SCOPES = Object.freeze({
   "boards:write": 1,
   // I1c: Board management that changes no access, at the admin floor.
   "boards:manage": 2,
+  "context:read": 0,
+  "context:team:read": 0,
   "issues:read": 0, "issues:write": 1, "issues:manage": 2,
 } satisfies Partial<Record<ApiTokenScope, number>>);
 /** Reviewed account-boundary grants that issuance may admit. They act only on

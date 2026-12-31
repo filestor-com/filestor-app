@@ -76,6 +76,7 @@ export const storageArea: ApiArea = {
           response: "200 with `{ ok: true }`.",
           notes: [
             "A root that stores boards can't be deleted: the server returns 409 `ROOT_IN_USE_BY_BOARDS`. Move or remove the boards first.",
+            "A root hosting Agent Context returns 409 `ROOT_IN_USE_BY_AGENT_CONTEXT`. Detach the empty database under Agents before removing this root.",
             "A root that stores issue databases returns 409 `ROOT_IN_USE_BY_ISSUE_DATABASES` until deletion of those databases finishes.",
           ],
         },

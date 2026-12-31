@@ -11,7 +11,7 @@
 //     metadata value must be published exactly as signed; agents refuse a
 //     release whose manifest differs.
 //   - manifest signs all six binaries of a release build and writes the
-//     manifest Settings → Admin imports (FIX-86, manifest.go).
+//     manifest App Admin imports (FIX-86, manifest.go).
 //
 // Keep the private key out of source control. Recommend: store in a
 // password-protected secret manager (1Password, AWS Secrets Manager, etc.)

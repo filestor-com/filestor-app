@@ -183,6 +183,7 @@ After step 6, the root is gone from the list.
 | `400` on versioning | The bucket couldn't be reached, or it's an agent root | Check the keys; agent roots have no versioning |
 | `501` with `"code": "VERSIONING_NOT_SUPPORTED"` | The provider, such as R2, doesn't support versioning | Nothing to do; version history isn't available there |
 | `409` with `"code": "ROOT_IN_USE_BY_BOARDS"` | Boards store their data in this root | Move or remove those boards first |
+| `409` with `"code": "ROOT_IN_USE_BY_AGENT_CONTEXT"` | Agent Context uses this root | Detach the empty database under Agents first |
 | `409` with `"code": "ROOT_IN_USE_BY_ISSUE_DATABASES"` | Issue databases still use this root | Wait for database deletion to finish before removing the root |
 | `404` | No root with that ID in the workspace | Check the ID with `GET /api/roots` |
 | `403 FORBIDDEN` | Your role isn't owner or admin | Ask an owner or admin |

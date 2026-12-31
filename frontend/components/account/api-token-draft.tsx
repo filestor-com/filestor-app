@@ -22,7 +22,7 @@ export function ApiTokenDraft({ model, onClose }: { model: ApiTokensViewModel; o
     <label className="grid gap-1 text-sm">Token name<input value={draft.value.name} onChange={event => model.update({ name: event.target.value })} className={inputClass} aria-describedby="token-name-error" autoComplete="off" /></label>
     <p id="token-name-error" className="text-sm text-text-secondary">{errors.name ?? `Up to ${API_TOKEN_LIMITS.maximumNameCharacters} Unicode characters. Duplicate names are allowed; tokens are identified by their public IDs.`}</p>
     <ApiTokenPresets presets={model.presets} onChoose={model.applyPreset} />
-    <ApiTokenScopeFields options={model.scopes} selected={draft.value.scopes} onChange={model.toggleScope}
+    <ApiTokenScopeFields teamRequired={model.teamRequired} options={model.scopes} selected={draft.value.scopes} onChange={model.toggleScope}
       availableBoundaries={model.widerBoundaries} enabledBoundaries={draft.boundaries} onBoundaryChange={model.toggleBoundary} />
     {draft.value.scopes.length === 0 && <p role="status" className="text-sm text-amber-700">No operation scopes selected. This token would not authorize any scoped operation.</p>}
     {model.disallowed && <p role="status" className="text-sm">Some selected permissions aren't available for your current workspace role. Review them before continuing.</p>}

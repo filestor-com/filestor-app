@@ -1,3 +1,5 @@
+import { deliverAgentContext } from './agent-context-delivery';
+import type { ContextDeliveryService } from '../services/context-delivery.service';
 import { hasBillingHandoffRegistration } from './billing-handoff-registration';
 import { Elysia } from 'elysia';
 import { ApiTokenAccessPolicyService, CredentialPolicyError, isCanonicalPlatformPath, type ApiTokenRoutePolicy, type AnyAuthorizedApiTokenContext, type ProofRequiredApiTokenContext } from '../services/api-token-access-policy.service';
@@ -142,6 +144,7 @@ export function createApiTokenBoundary(
    * proof-required route returns the bare ACTION_REAUTH_REQUIRED refusal
    * after authorization and validation, and no non-PAT request changes. */
   actionProof?: ApiTokenActionProofHttp,
+  agentContext?: Pick<ContextDeliveryService, "beforeWork">,
 ) {
   const routePolicy = (method: string, route?: string, policies = routePolicies()) =>
     route && !route.includes('*') && method !== 'ALL' ? policies.get(`${method} ${route}`) : undefined;
@@ -197,15 +200,19 @@ export function createApiTokenBoundary(
       if (raw !== null) tokenContexts.set(request, { context: await admit(request, route, raw, host), policy, actionProof });
     })
     // Header misuse on every other admitted PAT route (§4.5). This global
-    // hook reads only the request: reading the body here would make Elysia
+    // hook avoids the body: reading the body here would make Elysia
     // parse bodies that legacy handlers forward untouched. Denied routes
     // already refused in transform. Inert without a resolved PAT context.
-    .onBeforeHandle({ as: 'global' }, ({ request }) => {
+    .onBeforeHandle({ as: 'global' }, async ({ request, route, query }) => {
       const stored = tokenContexts.get(request);
       if (!stored || stored.policy !== policy) return;
       const context = stored.context;
       if ('proofRequired' in context && context.proofRequired === true) return;
       if (request.headers.has(API_TOKEN_ACTION_PROOF_HEADER)) throw new CredentialPolicyError('ACTION_PROOF_NOT_APPLICABLE');
+      if (context.billingAuthorized) {
+        const challenge = await deliverAgentContext(agentContext, context, routePolicy(request.method, route), route, request, query.path);
+        if (challenge) return challenge;
+      }
       tokenContexts.set(request, { ...stored, admitted: true });
     })
     // FIX-2: last authenticated use, after the response is produced so the

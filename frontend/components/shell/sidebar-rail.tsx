@@ -39,13 +39,14 @@ const LINKS: readonly RailLink[] = [
   { label: "Notes", href: "/notes", icon: <SidebarSectionIcon section="Notes" />, current: (pathname) => isUnder(pathname, "/notes") },
   { label: "Files", href: "/explorer", icon: <SidebarSectionIcon section="Files" />, current: (pathname) => isUnder(pathname, "/explorer") },
   { label: "Issues", href: "/issues", icon: <SidebarSectionIcon section="Issues" />, current: (pathname) => isUnder(pathname, "/issues") },
-  { label: "Board", href: BOARD_DIRECTORY_PATH, icon: <SidebarSectionIcon section="Board" />, current: (pathname) => isUnder(pathname, BOARD_DIRECTORY_PATH) },
+  { label: "Boards", href: BOARD_DIRECTORY_PATH, icon: <SidebarSectionIcon section="Boards" />, current: (pathname) => isUnder(pathname, BOARD_DIRECTORY_PATH) },
+  { label: "Agents", href: "/agents", icon: <SidebarSectionIcon section="Agents" />, current: (pathname) => isUnder(pathname, "/agents") || pathname === "/agent-context" },
 ];
 
 /**
  * The collapsed sidebar (docs/design/sidebar-navigation-refresh.md, Part A):
  * a 48 px icon rail, `nav "Workspace"` like the full sidebar, with Expand,
- * Home, Docs, Notes, Files, Issues and Board. Each control is named by its
+ * Home, Docs, Notes, Files, Issues, Boards and Agents. Each control is named by its
  * label and shows it in a tooltip; `/` here opens search, except while
  * typing.
  */

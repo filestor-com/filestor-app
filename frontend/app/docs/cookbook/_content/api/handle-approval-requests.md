@@ -6,7 +6,7 @@ title: Handle requests that need approval in the app
 description: Run a high-impact API call that you must approve in Filestor first, wait for your approval from a script, and send the call again so it runs once.
 ---
 
-A few high-impact API calls run only after you, the token's owner, approve them in Filestor. The first call changes nothing: it answers `403 ACTION_REAUTH_REQUIRED` and opens an approval request. You review the request in the app on **Review token action**, verify that it's you, and choose **Approve this action once**. The script then sends the same call again with the request's ID, and the call runs once. Open requests are listed in the app under **Settings → Account**, card **Token action requests**.
+A few high-impact API calls run only after you, the token's owner, approve them in Filestor. The first call changes nothing: it answers `403 ACTION_REAUTH_REQUIRED` and opens an approval request. You review the request in the app on **Review token action**, verify that it's you, and choose **Approve this action once**. The script then sends the same call again with the request's ID, and the call runs once. Open requests are listed in the app under **Settings → API Tokens → Token action requests**.
 
 ## Decide first
 
@@ -97,7 +97,7 @@ The steps use [Change who can read a root](/docs/api/storage#set-read-mode) as t
    echo "Approve at https://www.filestor.com$(jq -r '.actionProof.approvalPath' response.json)"
    ```
 
-2. **Approve it in the app.** Open the link, or open **Settings → Account**, find **Token action requests**, and choose the request (listed as its `operationId` and ID). Sign in as the token's owner if the page asks you to (**Sign in as the token owner**).
+2. **Approve it in the app.** Open the link, or open **Settings → API Tokens**, find **Token action requests**, and choose the request (listed as its `operationId` and ID). Sign in as the token's owner if the page asks you to (**Sign in as the token owner**).
 
    The page **Review token action** shows the **Operation**, the **Request public ID**, the **Workspace**, the **Requesting token**, the **Current deadline**, the **State** and what the call will change. Check that it's the call you just made, then:
 

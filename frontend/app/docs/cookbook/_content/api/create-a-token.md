@@ -6,7 +6,7 @@ title: Create an API token
 description: Create a personal API token in Filestor, set it up in your shell, check what it can do, and revoke it when you no longer need it.
 ---
 
-Create the token every API recipe uses, set the two shell exports the recipes rely on, and confirm the token works. In the app this is **Settings → Account**, card **API tokens**.
+Create the token every API recipe uses, set the two shell exports the recipes rely on, and confirm the token works. In the app this is **Settings → API Tokens**.
 
 ## Decide first
 
@@ -21,18 +21,26 @@ Create the token every API recipe uses, set the two shell exports the recipes re
 | Admin | Also management permissions, such as `boards:manage`, `groups:manage`, `audit:read` and `billing:manage` |
 | Owner | Also `workspace:plan:manage` |
 
-The form offers presets for common jobs; each fills the selection, which you can still change:
+Choose a **Template** for the job. Every template includes `roots:read` to list storage volumes. Notes use file permissions.
 
-| Preset | Permissions |
+| Template | Permissions in addition to `roots:read` |
 | --- | --- |
-| **Board agent** | `roots:read`, `boards:read`, `boards:write` |
-| **Board manager** | `roots:read`, `boards:read`, `boards:write`, `boards:manage` |
-| **Files read-only** | `roots:read`, `files:read` |
-| **Files read and write** | `roots:read`, `files:read`, `files:write` |
+| **Files read-only** (default) | `files:read` |
+| **Files read and write** | `files:read`, `files:write` |
+| **Issues agent** | `issues:read`, `issues:write` |
+| **Board agent** | `boards:read`, `boards:write` |
+| **Issues and boards** | `issues:read`, `issues:write`, `boards:read`, `boards:write` |
+| **Workspace read-only** | `files:read`, `issues:read`, `boards:read` |
+| **Workspace agent** | `files:read`, `files:write`, `issues:read`, `issues:write`, `boards:read`, `boards:write` |
+| **Board manager** | `boards:read`, `boards:write`, `boards:manage` |
+
+**Files read and write** and **Workspace agent** allow deleting files and notes. To change individual grants, open **Customize permissions**. Choosing a different template replaces those edits. The **Read your agent context** checkbox stays separate and starts off. Enable it only if the agent should receive [your instructions](/docs/agents/your-context).
+
+For a shared agent, select **Read team context** (`context:team:read`) and leave personal context off. [Team Context](/docs/agents/team-context) is required for Notes, Files, Issues and Boards when the workspace owner enables that policy. Review both grants before confirming. Changing workspaces clears your choices.
 
 For other jobs, see [Token use cases](/docs/cookbook/api/token-use-cases).
 
-**Account-wide permissions.** A few permissions act on your account beyond the workspace: your sessions, workspace memberships, publishing profile and tokens. They're off until you enable them in the form, which warns you. Leave them off unless the job needs them.
+**Account-wide permissions.** A few permissions act on your account beyond the workspace: your sessions, workspace memberships, publishing profile and tokens. They're off until you enable them under **Customize permissions**, which warns you. Leave them off unless the job needs them.
 
 **How long it lasts.** 30 days by default, or a date you choose up to 90 days away. A token that expires stops working; create a new one rather than extending it.
 
@@ -44,9 +52,9 @@ For other jobs, see [Token use cases](/docs/cookbook/api/token-use-cases).
 
 ## Steps
 
-1. **Open the form.** In Filestor, open **Settings → Account**, find **API tokens**, and choose **New token preview**.
+1. **Open the form.** In Filestor, open **Settings → API Tokens** and choose **New token preview**.
 
-2. **Fill it in.** Pick the workspace under **Choose a workspace**, give the token a **Token name** (up to 80 characters) that says where it's used, such as `ci-boards`, choose a preset or the permissions, and set the **Expiry**. Choose **Review selection**.
+2. **Fill it in.** Pick the workspace under **Choose a workspace**, give the token a **Token name** (up to 80 characters) that says where it's used, such as `ci-boards`, choose a template, and set the **Expiry**. Choose **Review selection**.
 
 3. **Verify and create.** Check the summary, choose **Continue to verification**, verify with your password, Google or two-factor code, then **Create token**.
 
@@ -79,7 +87,7 @@ For other jobs, see [Token use cases](/docs/cookbook/api/token-use-cases).
 
 ## Check that it worked
 
-The token shows up in **Settings → Account → API tokens** with its workspace, permissions and expiry. From a script, `GET /api/token/self` returns the same metadata. **Last recorded use** (`lastUsedAt`) fills in after the token's first allowed request and is updated at most once a minute.
+The token shows up in **Settings → API Tokens** with its workspace, permissions and expiry. From a script, `GET /api/token/self` returns the same metadata. **Last recorded use** (`lastUsedAt`) fills in after the token's first allowed request and is updated at most once a minute.
 
 ```sh
 curl -sS -H "Authorization: Bearer $FILESTOR_API_TOKEN" "$FILESTOR_BASE_URL/api/token/self" \
@@ -97,7 +105,7 @@ curl -sS -H "Authorization: Bearer $FILESTOR_API_TOKEN" "$FILESTOR_BASE_URL/api/
 | `402 SUBSCRIPTION_REQUIRED` | The workspace's subscription has lapsed | Fix billing; reading who you are and managing tokens still work |
 | `400 MIXED_CREDENTIALS` | The request also sent a Filestor session cookie | Send only the token |
 
-**Revoke a token** that leaked or that you no longer need. In the app, open **Settings → Account → API tokens**, choose **Revoke token** on its row, and confirm. From a script, a token can revoke itself:
+**Revoke a token** that leaked or that you no longer need. In the app, open **Settings → API Tokens**, choose **Revoke token** on its row, and confirm. From a script, a token can revoke itself:
 
 ```sh
 curl -sS -X DELETE -H "Authorization: Bearer $FILESTOR_API_TOKEN" "$FILESTOR_BASE_URL/api/token/self"

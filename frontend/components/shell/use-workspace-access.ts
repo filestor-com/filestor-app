@@ -7,15 +7,15 @@ import { settingsSection, settingsSectionForPath } from "@/lib/settings-sections
 import { subscribeWorkspaceAccessRefusals, workspaceAccessRefusals } from "@/lib/workspace-access-signal";
 import { useWorkspaceSwitch, type WorkspaceSwitchFailure } from "./use-workspace-switch";
 
-/** Settings → Account: the user's own password, two-step verification,
- *  sessions and API tokens, which need no workspace. */
+/** Settings → Account: the user's own password and two-step
+ *  verification, which need no workspace. */
 export const ACCOUNT_SETTINGS_PATH = settingsSection("account").href;
 
-/** Whether the shell page at `pathname` needs a usable workspace. Settings →
- *  Account does not, so a user without one can still manage their account
- *  (docs/design/fix-39-no-active-workspace.md). */
+/** Whether the shell page at `pathname` needs a usable workspace. Account,
+ *  API Tokens and Support are personal even when no workspace is active. */
 export function pageNeedsWorkspace(pathname: string | null): boolean {
-  return settingsSectionForPath(pathname)?.id !== "account";
+  const section = settingsSectionForPath(pathname)?.id;
+  return pathname !== "/support" && section !== "account" && section !== "api-tokens";
 }
 
 export interface WorkspaceChoice {

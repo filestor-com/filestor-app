@@ -36,16 +36,17 @@ export default function GettingStartedGuide() {
         </li>
         <li>
           <InlineLink href="/explorer">Explorer</InlineLink> is the file manager: pick a volume or
-          folder under <UiPath>Files</UiPath> in the sidebar to open it.
+          folder under <UiPath>Files</UiPath> in the sidebar to open it. Manage download links under{" "}
+          <InlineLink href="/explorer/public-links">Files → public links</InlineLink>.
         </li>
         <li>
           <InlineLink href="/notes">Notes</InlineLink> is for Markdown writing and publishing: your
-          vaults are under <UiPath>Notes</UiPath> in the sidebar, and the pages you have published
-          are under <UiPath>Published</UiPath>.
+          vaults are under <UiPath>Notes</UiPath> in the sidebar. Manage pages under{" "}
+          <InlineLink href="/notes/published-pages">Notes → published pages</InlineLink>.
         </li>
         <li>
           <InlineLink href="/issues">Issues</InlineLink> tracks tickets and sub-issues in databases.
-          Use <InlineLink href="/board">Board</InlineLink> to organize work in columns. You can{" "}
+          Use <InlineLink href="/board">Boards</InlineLink> to organize work in columns. You can{" "}
           <InlineLink href="/docs/issues">start with a ticket</InlineLink> and link it to board work later.
         </li>
         <li>
@@ -62,14 +63,14 @@ export default function GettingStartedGuide() {
 
       <H2 id="settings">Settings</H2>
       <GuideList>
-        <li><InlineLink href="/settings/account">Account</InlineLink> manages your profile and personal security, including API tokens.</li>
+        <li><InlineLink href="/settings/account">Account</InlineLink> manages your profile and personal security.</li>
+        <li><InlineLink href="/settings/api-tokens">API Tokens</InlineLink> manages access for AI agents and scripts.</li>
         <li><InlineLink href="/settings/organization">Organization</InlineLink> manages members and permissions.</li>
         <li><InlineLink href="/settings/storage">Storage</InlineLink> is where admins connect roots and agents.</li>
-        <li><InlineLink href="/settings/publishing">Publishing</InlineLink> holds your publishing handle, site template, custom domain and published pages.</li>
+        <li><InlineLink href="/settings/publishing">Publishing</InlineLink> holds your publishing handle, site template and custom domain.</li>
         <li><InlineLink href="/settings/integrations">Integrations</InlineLink> connects GitHub accounts and repositories to the workspace.</li>
         <li><InlineLink href="/settings/billing">Billing</InlineLink> manages plan state and transactions, and stays open while a subscription needs attention.</li>
         <li><InlineLink href="/settings/audit-log">Audit log</InlineLink> lists workspace activity for owners and admins.</li>
-        <li><InlineLink href="/settings/admin">Admin</InlineLink> appears only for platform administrators.</li>
       </GuideList>
     </DocsArticle>
   );

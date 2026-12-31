@@ -72,7 +72,7 @@ function Directory({ storage }: { storage?: BoardRootOption }) {
       <LinkedDirectory
         section="board"
         location={href}
-        title={storage?.name ?? "Board"}
+        title={storage?.name ?? "Boards"}
         crumbs={[]}
         parentHref={storage && boardDirectoryHref(undefined, view === "archived")}
         icon={storage ? <HardDrive size={22} /> : <SquareKanban size={22} />}
